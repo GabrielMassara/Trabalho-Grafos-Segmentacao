@@ -6,6 +6,7 @@
 
 #include "Grafo.h"
 #include "UnionFind.h"
+#include "Kruskal.h"
 
 using namespace std;
 using namespace cv;
@@ -258,10 +259,22 @@ int main() {
     // exibir as imagens
     imshow("Imagem Original Colorida", imagemColorida);
     Grafo grafoImagemColorida = construirGrafoColorida(imagemColorida);
+
+    // roda kruskal para pegar a AGM do grafo grafoImagemColorida
+    Grafo agmImagemColorida = kruskal(grafoImagemColorida);
     
-    vector<int> rotulosImagemColorida = segmentarComQuaziFlatZones(grafoImagemColorida, lambdaColorido);
+    // segmenta passando a AGM do grafo
+    vector<int> rotulosImagemColorida = segmentarComQuaziFlatZones(agmImagemColorida, lambdaColorido);
+
+    cout << "--- GRAFO COLORIDO ---" << endl;
+    cout << "Quantidade de arestas do grafo original: " << grafoImagemColorida.arestas.size() << endl;
+    cout << "Quantidade de vertices do grafo original: " << grafoImagemColorida.numeroVertices << endl;
+    cout << "Quantidade de arestas da AGM: " << agmImagemColorida.arestas.size() << endl;
+    cout << "Quantidade de vertices da AGM: " << agmImagemColorida.numeroVertices << endl;
+
     // verifica quantas regioes diferentes encontramos na imagem colorida
     int qtdRegioesDiferentesColorida = contarDiferentes(rotulosImagemColorida);
+
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesColorida << endl;
 
     // Gera a imagem segmentada
@@ -272,6 +285,7 @@ int main() {
     imwrite("images/saida/segmentada_colorida.png", imagemSegmentada);
 
     cout << "+--------------------+" << endl;
+    cout << "--- GRAFO EM ESCALA DE CINZA ---" << endl;
 
     int k = waitKey(0);
 
@@ -279,8 +293,16 @@ int main() {
 
     Grafo grafoEscalaCinza = construirGrafoEscalaCinza(imagemEscalaCinza);
 
+    // roda kruskal para pegar a AGM do grafo grafoEscalaCinza
+    Grafo agmImagemEscalaCinza = kruskal(grafoEscalaCinza);
 
-    vector<int> rotulosImagemEscalaCinza = segmentarComQuaziFlatZones(grafoEscalaCinza, lambdaEscalaCinza);
+    cout << "Quantidade de arestas do grafo original: " << grafoEscalaCinza.arestas.size() << endl;
+    cout << "Quantidade de vertices do grafo original: " << grafoEscalaCinza.numeroVertices << endl;
+    cout << "Quantidade de arestas da AGM: " << agmImagemEscalaCinza.arestas.size() << endl;
+    cout << "Quantidade de vertices da AGM: " << agmImagemEscalaCinza.numeroVertices << endl;
+    
+    // segmenta passando a AGM do grafo
+    vector<int> rotulosImagemEscalaCinza = segmentarComQuaziFlatZones(agmImagemEscalaCinza, lambdaEscalaCinza);
     // verifica quantas regioes diferentes encontramos na imagem colorida
     int qtdRegioesDiferentesEscalaCinza = contarDiferentes(rotulosImagemEscalaCinza);
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesEscalaCinza << endl;
