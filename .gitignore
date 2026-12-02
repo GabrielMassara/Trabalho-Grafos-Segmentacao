@@ -1,0 +1,14 @@
+# Build
+build/
+cmake-build-*/
+
+# Binários
+*.exe
+*.o
+*.obj
+*.a
+*.dll
+
+# IDEs
+.idea/
+.vscode/
