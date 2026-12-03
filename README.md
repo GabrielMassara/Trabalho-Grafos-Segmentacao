@@ -3,8 +3,9 @@
 ## Estrutura
 
 ```
-Utilitarios/     código comum (Grafo, Kruskal, UnionFind)
+Utilitarios/     código comum (Grafo, Kruskal, UnionFind, Imagem, Dijkstra)
 Letra B/         segmentacaoGrupo.cpp + images/
+Letra C/         segmentacaoGrupo.cpp + testeIFT.cpp + images/
 CMakeLists.txt   build de todas as letras
 ```
 
@@ -23,6 +24,18 @@ cd "Letra B"
 ../build/letraB.exe
 ```
 O resultado é salvo em `Letra B/images/saida/`.
+
+Letra C (caminho mínimo / IFT):
+```bash
+cd "Letra C"
+./letraC.exe                                          # grade de sementes + custo maximo (padrao)
+./letraC.exe --sementes hminima --h 10 --custo soma
+./letraC.exe --sementes manual --modo colorido        # clique para marcar as sementes
+./letraC.exe --sem-janelas --sementes hminima         # sem abrir janelas (experimentos)
+./testeIFT.exe                                        # teste do Dijkstra contra Bellman-Ford
+```
+Cada execução salva as imagens em `Letra C/images/saida/` e acrescenta uma linha em `resultados.csv`.
+Veja `Letra C/README.md` para o significado das opções.
 
 ## Adicionar uma nova letra
 
