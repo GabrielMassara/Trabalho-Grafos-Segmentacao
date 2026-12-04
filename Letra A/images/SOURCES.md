@@ -1,6 +1,6 @@
 # Fontes das imagens
 
-As imagens são versões reduzidas fornecidas pelo Wikimedia Commons; os arquivos aqui armazenados são as entradas dos experimentos. A licença de cada obra é [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). As versões em cinza são derivadas dessas entradas.
+As imagens são versões reduzidas fornecidas pelo Wikimedia Commons; os arquivos aqui armazenados são as entradas dos experimentos. A licença de cada obra é [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Para os experimentos em cinza, o OpenCV lê essas mesmas imagens diretamente em escala de cinza.
 
 | Arquivo | Característica | Autor | Página original |
 |---|---|---|---|
