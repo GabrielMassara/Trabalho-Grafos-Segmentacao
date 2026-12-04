@@ -1,32 +1,26 @@
-# Letra C - Segmentação por caminho mínimo (Dijkstra / IFT)
+# Letra C — Image Foresting Transform
 
-Artigo: Falcão, Stolfi, Lotufo - *The Image Foresting Transform*, IEEE TPAMI 26(1), 2004.
+**Artigo:** Alexandre X. Falcão, Jorge Stolfi e Roberto de Alencar Lotufo, [The Image Foresting Transform: Theory, Algorithms, and Applications](https://doi.org/10.1109/TPAMI.2004.1261076), 2004.
 
-## Ideia
-Cada pixel é um vértice (vizinhança-4) e o peso do arco é a diferença de cor entre os pixels
-(mesmo grafo da Letra B). A IFT é um **Dijkstra com várias origens (sementes)**: cada semente
-"conquista" os pixels que alcança com menor custo e cada semente vira uma região.
+## Solução
 
-## Onde está cada coisa
-- `Utilitarios/Imagem.h/.cpp`   grafo da imagem, pesos, carregar imagem, visualizar rótulos (funções da Letra B, compartilhadas)
-- `Utilitarios/Dijkstra.h/.cpp` lista de adjacência + Dijkstra multi-fonte (custo `soma` ou `maximo`)
-- `segmentacaoGrupo.cpp`        sementes (`grade`, `hminima`, `manual`), segmentação, saídas e `main`
-- `testeIFT.cpp`                testa o Dijkstra contra Bellman-Ford em imagens aleatórias
+A solução C implementa uma segmentação inspirada na Image Foresting Transform (IFT), apresentada por Falcão, Stolfi e Lotufo (2004). A imagem é representada por um grafo em que os pixels são vértices, com arestas entre vizinhos horizontais e verticais. Os pesos expressam diferenças de intensidade ou de cor entre pixels adjacentes.
 
-## Sementes
-- **grade**: uma semente a cada `--passo` pixels, sem olhar a imagem.
-- **hminima**: uma semente em cada "vale" do gradiente; `--h` descarta vales rasos (ruído). `h` maior = menos regiões.
-- **manual**: você clica nos objetos (Enter termina, `z` desfaz, ESC cancela).
+A segmentação utiliza uma implementação de Dijkstra com múltiplas origens: a partir de sementes, o algoritmo encontra caminhos de menor custo e atribui cada pixel à semente correspondente. São oferecidas duas funções de custo: a soma dos pesos das arestas do caminho e o maior peso encontrado no caminho. As sementes podem ser distribuídas em uma grade, escolhidas a partir de mínimos do gradiente ou marcadas manualmente.
 
-## Custo do caminho
-- **maximo** (fmax, padrão): só olha o maior salto de cor do caminho; respeita melhor as bordas.
-- **soma** (fsum): Dijkstra clássico; regiões compactas, mas pode "vazar" por bordas fracas.
+Os resultados disponíveis incluem a imagem `gatoMeme.jpeg` em cores e em escala de cinza, com sementes por grade ou mínimos do gradiente e com os dois custos de caminho. Para cada execução, são geradas imagens dos rótulos, das cores médias das regiões e das sementes, além de medições em CSV, disponíveis em [images/saida](images/saida/). O arquivo `testeIFT.cpp` compara os custos obtidos com Bellman-Ford em grafos gerados a partir de imagens aleatórias.
 
-Empates na fila são resolvidos por FIFO (com o mesmo custo, sai quem entrou primeiro). Um vértice só muda de
-semente quando o novo custo é estritamente menor, então vale o primeiro caminho encontrado.
+## Executar
 
-## Opções
-`--modo cinza|colorido|ambos`, `--sementes grade|hminima|manual`, `--passo N`, `--h X`,
-`--custo soma|maximo` (padrão: `maximo`), `--saida pasta`, `--sem-janelas`.
-Um caminho de imagem pode ser passado como primeiro argumento (padrão: `images/gatoMeme.jpeg`).
-Como compilar e executar: ver o `README.md` da raiz.
+Após a compilação descrita no [README geral](../README.md):
+
+```bash
+cd "Letra C"
+./letraC --sem-janelas
+./letraC --sementes hminima --h 10 --custo soma --sem-janelas
+./letraC --sementes manual --modo colorido
+```
+
+Por padrão, o programa usa `images/gatoMeme.jpeg`, processa cor e cinza, seleciona sementes por grade e usa custo `maximo`. Um caminho de imagem pode ser informado como primeiro argumento. As opções incluem `--modo cinza|colorido|ambos`, `--sementes grade|hminima|manual`, `--passo N`, `--h X`, `--custo soma|maximo` e `--saida pasta`.
+
+Na seleção manual, clique para adicionar sementes, use `z` para desfazer e Enter para terminar. Cada execução acrescenta uma linha por modalidade ao CSV e pode sobrescrever imagens com o mesmo nome.
