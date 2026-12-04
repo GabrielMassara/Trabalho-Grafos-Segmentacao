@@ -1,4 +1,5 @@
 #include <iostream>
+#include <ctime>
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -258,6 +259,9 @@ int main() {
 
     // exibir as imagens
     imshow("Imagem Original Colorida", imagemColorida);
+
+    // marca o inicio do algoritmo. isso inclui construcao do grafo, Kruskal e segmentacao
+    clock_t inicioColorida = clock();
     Grafo grafoImagemColorida = construirGrafoColorida(imagemColorida);
 
     // roda kruskal para pegar a AGM do grafo grafoImagemColorida
@@ -265,6 +269,8 @@ int main() {
     
     // segmenta passando a AGM do grafo
     vector<int> rotulosImagemColorida = segmentarComQuaziFlatZones(agmImagemColorida, lambdaColorido);
+    // calcula o tempo gasto em milissegundos
+    double tempoColorida = (double)(clock() - inicioColorida) * 1000 / CLOCKS_PER_SEC;
 
     cout << "--- GRAFO COLORIDO ---" << endl;
     cout << "Quantidade de arestas do grafo original: " << grafoImagemColorida.arestas.size() << endl;
@@ -276,6 +282,7 @@ int main() {
     int qtdRegioesDiferentesColorida = contarDiferentes(rotulosImagemColorida);
 
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesColorida << endl;
+    cout << "Tempo do algoritmo: " << tempoColorida << " ms" << endl;
 
     // Gera a imagem segmentada
     Mat imagemSegmentada = visualizarRotulos(rotulosImagemColorida, imagemColorida.cols, imagemColorida.rows);
@@ -291,6 +298,8 @@ int main() {
 
     imshow("Imagem Original Escala Cinza", imagemEscalaCinza);
 
+    // marca o inicio do algoritmo construcao do grafo, Kruskal e segmentacao
+    clock_t inicioEscalaCinza = clock();
     Grafo grafoEscalaCinza = construirGrafoEscalaCinza(imagemEscalaCinza);
 
     // roda kruskal para pegar a AGM do grafo grafoEscalaCinza
@@ -303,9 +312,12 @@ int main() {
     
     // segmenta passando a AGM do grafo
     vector<int> rotulosImagemEscalaCinza = segmentarComQuaziFlatZones(agmImagemEscalaCinza, lambdaEscalaCinza);
+    // calcula o tempo gasto em milissegundos
+    double tempoEscalaCinza = (double)(clock() - inicioEscalaCinza) * 1000 / CLOCKS_PER_SEC;
     // verifica quantas regioes diferentes encontramos na imagem colorida
     int qtdRegioesDiferentesEscalaCinza = contarDiferentes(rotulosImagemEscalaCinza);
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesEscalaCinza << endl;
+    cout << "Tempo do algoritmo: " << tempoEscalaCinza << " ms" << endl;
 
     // Gera a imagem segmentada
     Mat imagemSegmentadaEscalaCInza = visualizarRotulos(rotulosImagemEscalaCinza, imagemEscalaCinza.cols, imagemEscalaCinza.rows);
