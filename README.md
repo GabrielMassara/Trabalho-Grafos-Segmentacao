@@ -4,6 +4,7 @@
 
 ```
 Utilitarios/     código comum (Grafo, Kruskal, UnionFind, Imagem, Dijkstra)
+Letra A/         Felzenszwalb, testes, experimentos e imagens
 Letra B/         segmentacaoGrupo.cpp + images/
 Letra C/         segmentacaoGrupo.cpp + testeIFT.cpp + images/
 CMakeLists.txt   build de todas as letras
@@ -36,6 +37,17 @@ cd "Letra C"
 ```
 Cada execução salva as imagens em `Letra C/images/saida/` e acrescenta uma linha em `resultados.csv`.
 Veja `Letra C/README.md` para o significado das opções.
+
+## Letra A — Felzenszwalb
+
+```bash
+./build/letraA "Letra A/images/original/objetos.jpg" color 300 resultado.png
+./build/letraA "Letra A/images/original/objetos.jpg" grayscale 300 resultado.png --no-smooth
+ctest --test-dir build --output-on-failure
+./"Letra A"/experimentos.sh
+```
+
+Veja [Letra A/README.md](Letra%20A/README.md) para o algoritmo, opções e resultados.
 
 ## Adicionar uma nova letra
 
