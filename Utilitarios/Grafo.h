@@ -5,14 +5,14 @@
 
 using namespace std;
 
-// struct para a aresta. Recebe dois vertices e possui um peso
+// Guarda os dois vértices de uma aresta e seu peso
 struct Aresta {
     int u;
     int v;
     double peso;
 };
 
-// struct do grafo. Ele possui um vetor de arestas
+// Guarda a quantidade de vértices e as arestas do grafo
 struct Grafo {
     int numeroVertices;
     vector<Aresta> arestas;

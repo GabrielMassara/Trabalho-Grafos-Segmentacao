@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(TrabalhoGrafos CXX)
 
-set(CMAKE_CXX_STANDARD 20)          # o Kruskal.cpp precisa do C++20
+set(CMAKE_CXX_STANDARD 20)          # Usa C++20 para a inicialização do grafo em Kruskal.cpp
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenCV REQUIRED)
@@ -25,13 +25,13 @@ target_link_libraries(letraC PRIVATE utilitarios ${OpenCV_LIBS})
 set_target_properties(letraC PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/Letra C>")
 
-# Teste do Dijkstra/IFT (compara com Bellman-Ford)
+# Teste da IFT com comparação dos custos usando Bellman-Ford
 add_executable(testeIFT "Letra C/testeIFT.cpp")
 target_link_libraries(testeIFT PRIVATE utilitarios ${OpenCV_LIBS})
 set_target_properties(testeIFT PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/Letra C>")
 
-# Letra A: segmentação por componentes com limiar adaptativo.
+# Letra A: segmentação com um limite que depende de cada grupo
 add_library(felzenszwalb STATIC "Letra A/Felzenszwalb.cpp")
 target_include_directories(felzenszwalb PUBLIC "Letra A")
 target_link_libraries(felzenszwalb PUBLIC utilitarios)

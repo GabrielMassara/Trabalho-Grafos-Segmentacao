@@ -6,8 +6,8 @@
 vector<int> segmentarFelzenszwalb(Grafo grafo, double k) {
     UnionFind componentes(grafo.numeroVertices);
 
-    // Como em Kruskal, processamos primeiro as arestas mais leves.
-    // O desempate pelos vértices torna a execução reproduzível.
+    // Processa primeiro as arestas de menor peso, como em Kruskal.
+    // Usa os vértices para desempatar e manter o mesmo resultado nas execuções.
     sort(grafo.arestas.begin(), grafo.arestas.end(), [](const Aresta& a, const Aresta& b) {
         if (a.peso != b.peso) return a.peso < b.peso;
         if (a.u != b.u) return a.u < b.u;
@@ -18,15 +18,15 @@ vector<int> segmentarFelzenszwalb(Grafo grafo, double k) {
         int primeira = componentes.find(aresta.u);
         int segunda = componentes.find(aresta.v);
 
-        // Arestas internas não alteram a partição e formariam ciclos.
+        // Ignora arestas entre vértices que já estão no mesmo grupo
         if (primeira == segunda) continue;
 
-        // A tolerância k/|C| diminui conforme a componente cresce.
+        // A tolerância k dividida pelo tamanho do grupo diminui conforme ele cresce
         double limitePrimeira = componentes.diferencaInterna(primeira) + k / componentes.tamanho(primeira);
         double limiteSegunda = componentes.diferencaInterna(segunda) + k / componentes.tamanho(segunda);
 
-        // Diferente de Kruskal, a união depende também do menor limiar.
-        // A maior aresta da nova árvore é esta, pois a ordem é crescente.
+        // Junta os grupos apenas se o peso não ultrapassar nenhum dos dois limites.
+        // A aresta atual tem o maior peso do grupo unido, pois a ordem é crescente.
         if (aresta.peso <= min(limitePrimeira, limiteSegunda)) {
             componentes.unir(primeira, segunda, aresta.peso);
         }

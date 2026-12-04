@@ -1,12 +1,12 @@
-// Letra C - Segmentacao de imagens por CAMINHO MINIMO (Dijkstra / Image Foresting Transform)
+// Letra C - Segmentação de imagens por caminho mínimo (Dijkstra / IFT)
 //
-// Uso (rodar de dentro da pasta "Letra C"):
-//   letraC [imagem] [opcoes]
-//     --modo         cinza | colorido | ambos        (padrao: ambos)
-//     --passo        N   lado do quadrado da grade   (padrao: 20)
-//     --custo        soma | maximo                   (padrao: maximo)
-//     --saida        pasta de saida                  (padrao: images/saida)
-//     --sem-janelas  nao abre janelas (util para rodar varios experimentos)
+// Uso (executar dentro da pasta "Letra C"):
+//   letraC [imagem] [opções]
+//     --modo         cinza | colorido | ambos        (padrão: ambos)
+//     --passo        N   lado do quadrado da grade   (padrão: 20)
+//     --custo        soma | maximo                   (padrão: maximo)
+//     --saida        pasta de saída                  (padrão: images/saida)
+//     --sem-janelas  não abre janelas (útil para executar vários experimentos)
 
 #include <iostream>
 #include <fstream>
@@ -27,7 +27,7 @@ using namespace std;
 using namespace cv;
 namespace fs = std::filesystem;
 
-// parametros que podem ser alterados pela linha de comando
+// Guarda as opções que podem ser alteradas pela linha de comando
 struct Opcoes {
     string imagem = "images/gatoMeme.jpeg";
     string modo = "ambos";
@@ -38,30 +38,30 @@ struct Opcoes {
 };
 
 // ---------------------------------------------------------------------------
-// SEGMENTACAO
+// Segmentação
 // ---------------------------------------------------------------------------
 
-// recebe o grafo e as sementes e devolve o rotulo (indice da semente) de cada vertice.
-// Parecida com a segmentarComQuaziFlatZones da Letra B, mas aqui usamos caminho minimo em vez de Union-Find
+// Recebe o grafo e as sementes e retorna o rótulo de cada vértice.
+// Usa caminhos de menor custo no lugar da união de grupos feita na letra B.
 vector<int> segmentarComIFT(Grafo grafo, vector<int> sementes, FuncaoCusto funcao) {
 
-    // o Dijkstra precisa da lista de adjacencia do grafo
+    // Prepara as listas de vizinhos para executar o Dijkstra
     GrafoAdj grafoAdj = construirListaAdjacencia(grafo);
 
-    // cada semente conquista os vertices que consegue alcancar com menor custo
+    // Encontra a semente que alcança cada vértice com menor custo
     ResultadoIFT resultado = executarIFT(grafoAdj, sementes, funcao);
 
     return resultado.rotulo;
 }
 
 // ---------------------------------------------------------------------------
-// SEMENTES
+// Sementes
 // ---------------------------------------------------------------------------
 
-// GRADE REGULAR
-// Uma semente no centro de cada quadrado de lado "passo". Nao olha para o conteudo da imagem:
-// e simples e previsivel, mas pode colocar duas sementes dentro do mesmo objeto (excesso de
-// regioes) ou nenhuma num objeto pequeno (ele e engolido pela vizinhanca).
+// Grade regular
+// Coloca uma semente no centro de cada quadrado de lado "passo".
+// Como não considera o conteúdo da imagem, pode colocar várias sementes no mesmo objeto
+// ou deixar um objeto pequeno sem semente, juntando-o a uma região vizinha.
 vector<int> sementesGrade(int linhas, int colunas, int passo) {
     vector<int> sementes;
 
@@ -75,7 +75,7 @@ vector<int> sementesGrade(int linhas, int colunas, int passo) {
         }
     }
 
-    // imagem menor que o passo: garante pelo menos uma semente no centro
+    // Garante uma semente no centro se a grade não gerou nenhuma
     if (sementes.empty()) {
         sementes.push_back(calcularIdVertice(linhas / 2, colunas, colunas / 2));
     }
@@ -84,10 +84,10 @@ vector<int> sementesGrade(int linhas, int colunas, int passo) {
 }
 
 // ---------------------------------------------------------------------------
-// VISUALIZACAO
+// Visualização
 // ---------------------------------------------------------------------------
 
-// desenha as sementes (pontos vermelhos) sobre a imagem original
+// Desenha as sementes como pontos vermelhos sobre a imagem original
 Mat desenharSementes(Mat imagem, vector<int> sementes) {
     Mat saida;
     if (imagem.channels() == 1) {
@@ -103,7 +103,7 @@ Mat desenharSementes(Mat imagem, vector<int> sementes) {
     return saida;
 }
 
-// guarda uma linha por execucao em resultados.csv (para montar as tabelas do relatorio)
+// Guarda uma linha por execução em resultados.csv para as tabelas do relatório
 void registrarCSV(Opcoes opcoes, string nomeImagem, string modo, int vertices, long long arcos,
                   int qtdSementes, int qtdRegioes, double msGrafo, double msIFT) {
     const string caminho = opcoes.saida + "/resultados.csv";
@@ -119,15 +119,15 @@ void registrarCSV(Opcoes opcoes, string nomeImagem, string modo, int vertices, l
             << msGrafo << "," << msIFT << "\n";
 }
 
-// executa o pipeline completo para a imagem em um modo (colorida ou escala de cinza)
+// Executa todas as etapas para a imagem colorida ou em cinza
 int processar(Opcoes opcoes, bool colorida) {
-    // nomes usados nos arquivos de saida (mesmos da Letra B: segmentada_colorida e segmentada_escala_cinza)
+    // Define o nome do modo para os arquivos de saída, seguindo a letra B
     const string modo = colorida ? "colorida" : "escala_cinza";
 
     string caminhoImagem = samples::findFile(opcoes.imagem);
     Mat imagem = carregarImagem(caminhoImagem, colorida);
 
-    // verifica se conseguimos abrir a imagem
+    // Verifica se a imagem foi carregada
     if (imagem.empty()) {
         cout << "Could not read the image: " << caminhoImagem << endl;
         return 1;
@@ -138,15 +138,15 @@ int processar(Opcoes opcoes, bool colorida) {
         return chrono::duration<double, milli>(fim - inicio).count();
     };
 
-    // 1) imagem -> grafo (mesma funcao da Letra B)
+    // Constrói o grafo da imagem, seguindo a mesma base da letra B
     auto t0 = relogio::now();
     Grafo grafo = colorida ? construirGrafoColorida(imagem) : construirGrafoEscalaCinza(imagem);
     auto t1 = relogio::now();
 
-    // 2) escolha das sementes (grade regular)
+    // Escolhe as sementes em uma grade regular
     vector<int> sementes = sementesGrade(imagem.rows, imagem.cols, opcoes.passo);
 
-    // 3) segmentacao (lista de adjacencia + Dijkstra com varias origens)
+    // Segmenta a imagem com Dijkstra a partir das sementes
     FuncaoCusto funcao = (opcoes.custo == "maximo") ? FuncaoCusto::MAXIMO : FuncaoCusto::SOMA;
 
     auto t2 = relogio::now();
@@ -165,7 +165,7 @@ int processar(Opcoes opcoes, bool colorida) {
     cout << "Quantidade de regioes: " << qtdRegioes << endl;
     cout << "Tempo para montar o grafo: " << msGrafo << " ms | Tempo da segmentacao: " << msIFT << " ms" << endl;
 
-    // 4) imagens de saida
+    // Salva as imagens de saída
     fs::create_directories(opcoes.saida);
     string nomeImagem = fs::path(opcoes.imagem).stem().string();
     string prefixo = opcoes.saida + "/segmentada_" + modo + "_" + opcoes.custo;
@@ -179,7 +179,7 @@ int processar(Opcoes opcoes, bool colorida) {
     registrarCSV(opcoes, nomeImagem, modo, grafo.numeroVertices, qtdArcos,
                  (int)sementes.size(), qtdRegioes, msGrafo, msIFT);
 
-    // exibir as imagens
+    // Exibe as imagens
     if (opcoes.mostrar) {
         imshow("Imagem Original " + modo, imagem);
         imshow("Sementes " + modo, imagemSementes);
@@ -196,7 +196,7 @@ int processar(Opcoes opcoes, bool colorida) {
 int main(int argc, char** argv) {
     Opcoes opcoes;
 
-    // o primeiro argumento (se nao comecar com --) e o caminho da imagem
+    // Lê o caminho da imagem no primeiro argumento, se ele não começar com --
     int i = 1;
     if (argc > 1 && string(argv[1]).rfind("--", 0) != 0) {
         opcoes.imagem = argv[1];
@@ -211,7 +211,7 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        // os demais argumentos precisam de um valor logo depois
+        // Verifica se existe um valor após a opção
         if (i + 1 >= argc) {
             cout << "Falta o valor de " << argumento << endl;
             return 1;
@@ -228,7 +228,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    // a funcao de custo precisa ser uma das duas implementadas (evita escolher "soma" sem querer por causa de um erro de digitacao)
+    // Verifica se a função de custo informada é soma ou maximo
     if (opcoes.custo != "soma" && opcoes.custo != "maximo") {
         cout << "Funcao de custo invalida: " << opcoes.custo << " (use soma ou maximo)" << endl;
         return 1;
