@@ -66,7 +66,7 @@ Mat visualizarRotulos(vector<int> rotulos, int largura, int altura) {
     return imagemSegmentada;
 }
 
-Grafo construirGrafoColorida(Mat imagem) {
+Grafo construirGrafoColorida(Mat imagem, bool vizinhancaOito) {
     int colunas = imagem.cols;
     int linhas = imagem.rows;
 
@@ -120,11 +120,29 @@ Grafo construirGrafoColorida(Mat imagem) {
         }
     }
 
+    // As arestas horizontais e verticais acima continuam iguais para as
+    // letras B e C. As duas diagonais completam a vizinhança 8 da letra A.
+    if (vizinhancaOito) {
+        for (int linha = 0; linha + 1 < linhas; linha++) {
+            for (int coluna = 0; coluna < colunas; coluna++) {
+                int origem = calcularIdVertice(linha, colunas, coluna);
+                for (int deslocamento : {-1, 1}) {
+                    int colunaVizinha = coluna + deslocamento;
+                    if (colunaVizinha < 0 || colunaVizinha >= colunas) continue;
+                    int destino = calcularIdVertice(linha + 1, colunas, colunaVizinha);
+                    double peso = calcularPesoColorido(imagem.at<Vec3b>(linha, coluna),
+                                                       imagem.at<Vec3b>(linha + 1, colunaVizinha));
+                    grafo.arestas.push_back({origem, destino, peso});
+                }
+            }
+        }
+    }
+
     return grafo;
 
 }
 
-Grafo construirGrafoEscalaCinza(Mat imagem) {
+Grafo construirGrafoEscalaCinza(Mat imagem, bool vizinhancaOito) {
     int colunas = imagem.cols;
     int linhas = imagem.rows;
 
@@ -179,6 +197,24 @@ Grafo construirGrafoEscalaCinza(Mat imagem) {
         }
     }
 
+    // As arestas horizontais e verticais acima continuam iguais para as
+    // letras B e C. As duas diagonais completam a vizinhança 8 da letra A.
+    if (vizinhancaOito) {
+        for (int linha = 0; linha + 1 < linhas; linha++) {
+            for (int coluna = 0; coluna < colunas; coluna++) {
+                int origem = calcularIdVertice(linha, colunas, coluna);
+                for (int deslocamento : {-1, 1}) {
+                    int colunaVizinha = coluna + deslocamento;
+                    if (colunaVizinha < 0 || colunaVizinha >= colunas) continue;
+                    int destino = calcularIdVertice(linha + 1, colunas, colunaVizinha);
+                    double peso = calcularPesoEscalaCinza(imagem.at<uchar>(linha, coluna),
+                                                         imagem.at<uchar>(linha + 1, colunaVizinha));
+                    grafo.arestas.push_back({origem, destino, peso});
+                }
+            }
+        }
+    }
+
     return grafo;
 
 }
@@ -196,4 +232,19 @@ int contarDiferentes(vector<int> rotulos) {
     unordered_set<int> encontrados(rotulos.begin(), rotulos.end());
 
     return encontrados.size();
+}
+
+Mat visualizarRotulosDeterministicos(const vector<int>& rotulos, int largura, int altura) {
+    Mat imagemSegmentada(altura, largura, CV_8UC3);
+
+    for (int linha = 0; linha < altura; linha++) {
+        for (int coluna = 0; coluna < largura; coluna++) {
+            int rotulo = rotulos[calcularIdVertice(linha, largura, coluna)];
+            // A multiplicação ímpar permuta os 24 bits, sem repetir cores
+            // para os rótulos possíveis em imagens de até 2^24 pixels.
+            unsigned int cor = (static_cast<unsigned int>(rotulo) * 2654435761u) & 0xffffffu;
+            imagemSegmentada.at<Vec3b>(linha, coluna) = Vec3b(cor & 255, (cor >> 8) & 255, (cor >> 16) & 255);
+        }
+    }
+    return imagemSegmentada;
 }

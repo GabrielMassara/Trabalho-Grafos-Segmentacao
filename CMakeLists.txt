@@ -30,3 +30,19 @@ add_executable(testeIFT "Letra C/testeIFT.cpp")
 target_link_libraries(testeIFT PRIVATE utilitarios ${OpenCV_LIBS})
 set_target_properties(testeIFT PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/Letra C>")
+
+# Letra A: segmentação por componentes com limiar adaptativo.
+add_library(felzenszwalb STATIC "Letra A/Felzenszwalb.cpp")
+target_include_directories(felzenszwalb PUBLIC "Letra A")
+target_link_libraries(felzenszwalb PUBLIC utilitarios)
+
+add_executable(letraA "Letra A/segmentacaoGrupo.cpp")
+target_link_libraries(letraA PRIVATE felzenszwalb)
+
+add_executable(testeFelzenszwalb "Letra A/testeFelzenszwalb.cpp")
+target_link_libraries(testeFelzenszwalb PRIVATE felzenszwalb)
+
+enable_testing()
+add_test(NAME testeFelzenszwalb COMMAND testeFelzenszwalb)
+add_test(NAME testeIFT COMMAND testeIFT)
+set_tests_properties(testeIFT PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/Letra C")

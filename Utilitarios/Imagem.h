@@ -23,17 +23,21 @@ double calcularPesoEscalaCinza(uchar u, uchar v);
 // cada pixel da imagem e um vertice do grafo. Devolve o ID do vertice da linha/coluna
 int calcularIdVertice(int linha, int qtdColunas, int coluna);
 
-// constroi o grafo (vizinhanca-4) de uma imagem colorida
-Grafo construirGrafoColorida(Mat imagem);
+// Por padrão usa vizinhança 4; true acrescenta as diagonais (vizinhança 8).
+// Constrói o grafo de uma imagem colorida
+Grafo construirGrafoColorida(Mat imagem, bool vizinhancaOito = false);
 
-// constroi o grafo (vizinhanca-4) de uma imagem em escala de cinza
-Grafo construirGrafoEscalaCinza(Mat imagem);
+// Constrói o grafo de uma imagem em escala de cinza com a mesma opção.
+Grafo construirGrafoEscalaCinza(Mat imagem, bool vizinhancaOito = false);
 
 // recebe o caminho da imagem e um boolean (true = imagem colorida e false = imagem escalas de cinza)
 Mat carregarImagem(string caminhoImagem, bool tipo);
 
 // pinta cada regiao (rotulo) com uma cor aleatoria
 Mat visualizarRotulos(vector<int> rotulos, int largura, int altura);
+
+// Versão determinística, usada para comparar os resultados da letra A.
+Mat visualizarRotulosDeterministicos(const vector<int>& rotulos, int largura, int altura);
 
 // conta quantos rotulos diferentes existem (quantidade de regioes)
 int contarDiferentes(vector<int> rotulos);

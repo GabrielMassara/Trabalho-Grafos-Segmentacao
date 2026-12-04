@@ -12,3 +12,7 @@ cmake-build-*/
 # IDEs
 .idea/
 .vscode/
+# Executáveis sem extensão gerados em macOS/Linux
+/Letra B/letraB
+/Letra C/letraC
+/Letra C/testeIFT
