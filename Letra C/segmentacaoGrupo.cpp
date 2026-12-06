@@ -22,10 +22,15 @@
 #include "Grafo.h"
 #include "Imagem.h"
 #include "Dijkstra.h"
+#include "CorMedia.h"
 
 using namespace std;
 using namespace cv;
 namespace fs = std::filesystem;
+
+// true: pinta cada regiao com a cor media dos pixels dela
+// false: pinta cada regiao com uma cor aleatoria
+bool usarCorMedia = false;
 
 // parametros que podem ser alterados pela linha de comando
 struct Opcoes {
@@ -171,6 +176,9 @@ int processar(Opcoes opcoes, bool colorida) {
     string prefixo = opcoes.saida + "/segmentada_" + modo + "_" + opcoes.custo;
 
     Mat imagemSegmentada = visualizarRotulos(rotulos, imagem.cols, imagem.rows);
+    if (usarCorMedia) {
+        imagemSegmentada = visualizarCorMedia(imagem, rotulos);
+    }
     Mat imagemSementes = desenharSementes(imagem, sementes);
 
     imwrite(prefixo + ".png", imagemSegmentada);

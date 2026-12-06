@@ -1,5 +1,6 @@
 #include "Felzenszwalb.h"
 #include "Imagem.h"
+#include "CorMedia.h"
 
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -10,6 +11,10 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+// true: pinta cada regiao com a cor media dos pixels dela
+// false: pinta cada regiao com uma cor aleatoria
+bool usarCorMedia = false;
 
 int main(int argc, char** argv) {
     try {
@@ -48,6 +53,9 @@ int main(int argc, char** argv) {
         if (imagem.empty()) throw runtime_error("Nao foi possivel ler a imagem");
         if (imagem.total() > (1u << 24)) throw invalid_argument("Imagem excede 2^24 pixels");
 
+        // Guarda a imagem sem suavização para calcular a cor média.
+        Mat original = imagem.clone();
+
         // Suavizamos antes de calcular os pesos; a segmentação recebe só o grafo.
         if (suavizar) GaussianBlur(imagem, imagem, Size(), 0.8);
         Grafo grafo = colorida ? construirGrafoColorida(imagem, true)
@@ -57,6 +65,9 @@ int main(int argc, char** argv) {
         double tempo = chrono::duration<double, milli>(fim - inicio).count();
 
         Mat resultado = visualizarRotulosDeterministicos(rotulos, imagem.cols, imagem.rows);
+        if (usarCorMedia) {
+            resultado = visualizarCorMedia(original, rotulos);
+        }
         if (!imwrite(saida, resultado)) throw runtime_error("Falha ao escrever imagem");
 
         cout << "Componentes: " << contarDiferentes(rotulos) << '\n';

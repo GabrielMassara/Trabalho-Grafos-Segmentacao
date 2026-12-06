@@ -8,9 +8,14 @@
 #include "Grafo.h"
 #include "UnionFind.h"
 #include "Kruskal.h"
+#include "CorMedia.h"
 
 using namespace std;
 using namespace cv;
+
+// true: pinta cada regiao com a cor media dos pixels dela
+// false: pinta cada regiao com uma cor aleatoria
+bool usarCorMedia = true;
 
 vector<int> segmentarComQuaziFlatZones(Grafo grafo, double lambda) {
 
@@ -286,6 +291,9 @@ int main() {
 
     // Gera a imagem segmentada
     Mat imagemSegmentada = visualizarRotulos(rotulosImagemColorida, imagemColorida.cols, imagemColorida.rows);
+    if (usarCorMedia) {
+        imagemSegmentada = visualizarCorMedia(imagemColorida, rotulosImagemColorida);
+    }
     // Exibe a imagem segmentada
     imshow("Imagem Colorida Segmentada", imagemSegmentada);
     // Salva a imagem segmentada
@@ -321,6 +329,9 @@ int main() {
 
     // Gera a imagem segmentada
     Mat imagemSegmentadaEscalaCInza = visualizarRotulos(rotulosImagemEscalaCinza, imagemEscalaCinza.cols, imagemEscalaCinza.rows);
+    if (usarCorMedia) {
+        imagemSegmentadaEscalaCInza = visualizarCorMedia(imagemEscalaCinza, rotulosImagemEscalaCinza);
+    }
     // Exibe a imagem segmentada
     imshow("Imagem Escala Cinza Segmentada", imagemSegmentadaEscalaCInza);
     // Salva a imagem segmentada

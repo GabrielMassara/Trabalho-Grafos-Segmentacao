@@ -9,7 +9,8 @@ find_package(OpenCV REQUIRED)
 add_library(utilitarios STATIC
     Utilitarios/Kruskal.cpp
     Utilitarios/Imagem.cpp
-    Utilitarios/Dijkstra.cpp)
+    Utilitarios/Dijkstra.cpp
+    Utilitarios/CorMedia.cpp)
 target_include_directories(utilitarios PUBLIC Utilitarios)
 target_link_libraries(utilitarios PUBLIC ${OpenCV_LIBS})
 
