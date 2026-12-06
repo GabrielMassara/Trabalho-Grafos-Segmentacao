@@ -1,13 +1,13 @@
-// Testes da IFT com Dijkstra a partir de várias sementes
-// Executar dentro da pasta "Letra C": ./testeIFT.exe
+// Testes da IFT (Dijkstra com várias origens).
+// Rodar de dentro da pasta "Letra C": ./testeIFT.exe
 //
-//  1. Custos SOMA e MAXIMO em grafos pequenos com resposta conhecida
-//  2. Desempate pela ordem de entrada na fila, sem considerar os números dos vértices
-//  3. Comparação dos custos e da ordem de entrada na fila
-//  4. Entradas desatualizadas e atualização de custo, predecessor, raiz e rótulo
-//  5. Várias sementes, incluindo vizinhas e repetidas
-//  6. Manutenção dos pesos originais das arestas
-//  7. Comparação com Bellman-Ford em imagens aleatórias
+//  1. fsum e fmax (SOMA e MAXIMO) em grafos pequenos com resposta conhecida
+//  2. desempate FIFO entre sementes e entre vértices com custos iguais (independente dos ids)
+//  3. comparador da fila (Min-Heap com desempate FIFO)
+//  4. entradas desatualizadas da fila e atualização dos mapas de custo, predecessor, raiz e rótulo
+//  5. várias sementes (inclusive adjacentes e repetidas)
+//  6. os pesos usados são exatamente os pesos originais das arestas
+//  7. comparação com uma referência ingênua (Bellman-Ford) em imagens aleatórias
 //  8. Ausência do parâmetro removido nos arquivos verificados
 
 #include <iostream>
@@ -36,7 +36,7 @@ int falhas = 0;
 int puladas = 0;
 
 // ---------------------------------------------------------------------------
-// Funções de apoio aos testes
+// Utilitários dos testes
 // ---------------------------------------------------------------------------
 
 void verificar(bool condicao, const string& descricao) {
@@ -72,7 +72,7 @@ struct ArestaTeste {
     double peso;
 };
 
-// Monta o grafo mantendo a ordem das arestas nas listas de vizinhos
+// Monta o grafo na ordem em que as arestas foram passadas (a ordem das arestas define a ordem da lista de adjacência)
 GrafoAdj montarGrafo(int n, vector<ArestaTeste> arestas) {
     Grafo grafo;
     grafo.numeroVertices = n;
@@ -82,7 +82,7 @@ GrafoAdj montarGrafo(int n, vector<ArestaTeste> arestas) {
     return construirListaAdjacencia(grafo);
 }
 
-// Procura o peso do arco de u para v (-1 se não existir)
+// Procura o peso do arco u -> v na lista de adjacência (-1 se não existir)
 double pesoDoArco(const GrafoAdj& grafo, int u, int v) {
     for (const Vizinho& vizinho : grafo.adj[u]) {
         if (vizinho.v == v) {
@@ -99,7 +99,7 @@ string nomeDaFuncao(FuncaoCusto funcao) {
 const FuncaoCusto FUNCOES[2] = {FuncaoCusto::SOMA, FuncaoCusto::MAXIMO};
 
 // ---------------------------------------------------------------------------
-// 1. Custos SOMA e MAXIMO
+// 1. fsum e fmax
 // ---------------------------------------------------------------------------
 void testeFuncoesDeCusto() {
     // Grafo 1: 0 -2- 1 -3- 2 e a aresta direta 0 -10- 2
@@ -114,7 +114,7 @@ void testeFuncoesDeCusto() {
     verificarVetor(maximo.predecessor, {-1, 0, 1}, "fmax: predecessores do grafo 1");
 
     // Grafo 2: caminho 0-1-2-3 com pesos 1 e a aresta direta 0 -2- 3
-    // SOMA escolhe a aresta direta (2 < 3); MAXIMO escolhe o caminho longo (1 < 2)
+    // fsum prefere a aresta direta (2 < 3); fmax prefere o caminho longo (maior peso 1 < 2)
     GrafoAdj g2 = montarGrafo(4, {{0, 1, 1}, {1, 2, 1}, {2, 3, 1}, {0, 3, 2}});
 
     ResultadoIFT soma2 = executarIFT(g2, {0}, FuncaoCusto::SOMA);
@@ -125,7 +125,7 @@ void testeFuncoesDeCusto() {
     verificarCustos(maximo2.custo, {0, 1, 1, 1}, "fmax: custos do grafo 2");
     verificarVetor(maximo2.predecessor, {-1, 0, 1, 2}, "fmax: vertice 3 vem do caminho longo");
 
-    // Verifica se as sementes têm custo zero e os vértices sem caminho têm custo infinito
+    // As sementes têm custo zero e os vértices sem caminho ficam com custo infinito
     GrafoAdj g3 = montarGrafo(4, {{0, 1, 4}});
     for (FuncaoCusto funcao : FUNCOES) {
         ResultadoIFT r = executarIFT(g3, {0}, funcao);
@@ -136,14 +136,14 @@ void testeFuncoesDeCusto() {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Desempate pela ordem de entrada na fila
+// 2. desempate FIFO
 // ---------------------------------------------------------------------------
 void testeDesempateFIFO() {
     for (FuncaoCusto funcao : FUNCOES) {
         string f = nomeDaFuncao(funcao);
 
-        // O vértice 5 tem custo 1 a partir das sementes 9 e 2. Vence a que entrou antes na fila,
-        // mesmo tendo o maior número. Um desempate pelo número escolheria a semente 2.
+        // Vértice 5 fica a custo 1 das duas sementes (9 e 2). Vence a semente que entrou primeiro na fila,
+        // mesmo que o id dela seja o maior (um desempate por id escolheria a semente 2).
         GrafoAdj g = montarGrafo(10, {{9, 5, 1}, {5, 2, 1}});
 
         ResultadoIFT r = executarIFT(g, {9, 2}, funcao);
@@ -152,31 +152,31 @@ void testeDesempateFIFO() {
         ResultadoIFT invertido = executarIFT(g, {2, 9}, funcao);
         verificar(invertido.predecessor[5] == 2 && invertido.raiz[5] == 2 && invertido.rotulo[5] == 0, f + ": sementes {2, 9}: o vertice 5 fica com a semente 2 (primeira inserida)");
 
-        // O vértice 0 é alcançado pelos vértices 7 e 3 com o mesmo custo.
-        // A aresta (10,7) vem antes de (10,3), então o 7 entra na fila e é processado antes do 3,
-        // mesmo tendo o maior número.
+        // O vértice 0 é alcançado por dois vértices (7 e 3) com o mesmo custo.
+        // A aresta (10,7) vem antes de (10,3), então o 7 entra na fila antes do 3 e deve ser processado primeiro,
+        // mesmo com id maior.
         GrafoAdj g1 = montarGrafo(11, {{10, 7, 1}, {10, 3, 1}, {7, 0, 1}, {3, 0, 1}});
         ResultadoIFT r1 = executarIFT(g1, {10}, funcao);
         verificar(r1.predecessor[0] == 7, f + ": vertices empatados: o primeiro inserido (id 7) fica como predecessor do 0");
         verificar(r1.raiz[0] == 10 && r1.rotulo[0] == 0, f + ": raiz e rotulo do vertice 0 (ordem 7, 3)");
 
-        // Troca a ordem de entrada na fila para que o vértice 3 entre primeiro
+        // Mesma estrutura com a ordem de inserção trocada: agora o primeiro inserido é o id 3
         GrafoAdj g2 = montarGrafo(11, {{10, 3, 1}, {10, 7, 1}, {3, 0, 1}, {7, 0, 1}});
         ResultadoIFT r2 = executarIFT(g2, {10}, funcao);
         verificar(r2.predecessor[0] == 3, f + ": vertices empatados: o primeiro inserido (id 3) fica como predecessor do 0");
 
-        // Verifica se custos iguais mantêm o primeiro caminho encontrado
+        // Custo igual não troca o dono: o primeiro caminho encontrado é mantido
         verificar(r1.custo[0] == (funcao == FuncaoCusto::SOMA ? 2 : 1), f + ": custo do vertice 0 no empate");
     }
 }
 
 // ---------------------------------------------------------------------------
-// 3. Comparação das entradas da fila
+// 3. comparador da fila
 // ---------------------------------------------------------------------------
 void testeComparadorDaFila() {
     priority_queue<EntradaFila, vector<EntradaFila>, ComparadorFila> fila;
 
-    // Campos da entrada: custo, ordem de inserção e vértice
+    // {custo, ordem de inserção, vértice}
     fila.push({5, 0, 9});
     fila.push({5, 1, 1});
     fila.push({3, 2, 7});
@@ -189,10 +189,10 @@ void testeComparadorDaFila() {
         fila.pop();
     }
 
-    // Verifica se sai primeiro o menor custo e, em caso de empate, quem entrou antes
+    // Menor custo primeiro; custos iguais saem pela ordem de inserção (e não pelo id do vértice)
     verificarVetor(ordemDeSaida, {7, 2, 9, 1, 0}, "comparador: menor custo e depois menor ordem de insercao");
 
-    // Verifica se a entrada de menor custo sai antes da antiga para o mesmo vértice
+    // Entrada atualizada com custo menor passa na frente de uma entrada antiga do mesmo vértice
     priority_queue<EntradaFila, vector<EntradaFila>, ComparadorFila> fila2;
     fila2.push({10, 0, 4});
     fila2.push({2, 1, 4});
@@ -200,14 +200,14 @@ void testeComparadorDaFila() {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Entradas desatualizadas e atualização dos resultados
+// 4. entradas desatualizadas e atualização dos mapas
 // ---------------------------------------------------------------------------
-// Uma entrada desatualizada já tem custo maior que o melhor encontrado.
-// O teste confere os custos e os caminhos finais, mas não verifica diretamente
-// se a entrada antiga foi descartada.
+// Observação: processar uma entrada desatualizada não muda o resultado final neste caso,
+// pois os custos finais já são menores. O teste verifica custos, predecessores, raízes e rótulos,
+// mas não verifica diretamente se a entrada antiga foi descartada.
 void testeEntradasDesatualizadas() {
-    // O vértice 1 recebe primeiro o custo 10 pela aresta 0-1 e depois um custo menor por 0-2-1.
-    // A entrada antiga, de custo 10, continua na fila e deve ser descartada.
+    // Vértice 1 é alcançado primeiro por uma aresta cara (0-1, peso 10) e depois por um caminho barato (0-2-1).
+    // A entrada antiga (custo 10) continua na fila e precisa ser descartada.
     GrafoAdj g = montarGrafo(4, {{0, 1, 10}, {0, 2, 1}, {2, 1, 1}, {1, 3, 1}});
 
     ResultadoIFT soma = executarIFT(g, {0}, FuncaoCusto::SOMA);
@@ -219,8 +219,8 @@ void testeEntradasDesatualizadas() {
     verificarCustos(maximo.custo, {0, 1, 1, 1}, "fmax: custos apos a melhoria do vertice 1");
     verificarVetor(maximo.predecessor, {-1, 2, 0, 1}, "fmax: predecessores apos a melhoria do vertice 1");
 
-    // O vértice 1 é alcançado primeiro pela semente 0, com custo 10,
-    // e depois pela semente 4, com custo 2 para SOMA e 1 para MAXIMO.
+    // A melhoria também troca o dono do vértice: o 1 é alcançado primeiro pela semente 0 (custo 10)
+    // e depois pela semente 4 (custo 2 pela soma, 1 pelo máximo)
     GrafoAdj g2 = montarGrafo(5, {{0, 1, 10}, {4, 2, 1}, {2, 1, 1}});
     for (FuncaoCusto funcao : FUNCOES) {
         string f = nomeDaFuncao(funcao);
@@ -236,7 +236,7 @@ void testeEntradasDesatualizadas() {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Várias sementes
+// 5. várias sementes
 // ---------------------------------------------------------------------------
 void testeVariasSementes() {
     // Caminho 0-1-2-3-4-5-6 com pesos 1, 1, 5, 1, 1, 5 e sementes nos vértices 0 e 4
@@ -254,7 +254,7 @@ void testeVariasSementes() {
     verificarCustos(maximo.custo, {0, 1, 1, 1, 0, 1, 5}, "fmax: custos com duas sementes");
     verificarVetor(maximo.predecessor, {-1, 0, 1, 4, -1, 4, 5}, "fmax: predecessores com duas sementes");
 
-    // Verifica se sementes vizinhas ligadas por peso zero mantêm suas próprias raízes
+    // Sementes vizinhas ligadas por aresta de peso zero: cada uma continua sendo a raiz dela mesma
     GrafoAdj g2 = montarGrafo(2, {{0, 1, 0}});
     for (FuncaoCusto funcao : FUNCOES) {
         ResultadoIFT r = executarIFT(g2, {0, 1}, funcao);
@@ -262,8 +262,8 @@ void testeVariasSementes() {
         verificarVetor(r.predecessor, {-1, -1}, nomeDaFuncao(funcao) + ": sementes vizinhas continuam sem predecessor");
     }
 
-    // Verifica se a semente repetida mantém o rótulo da primeira ocorrência.
-    // O vértice 1 empata entre as sementes 0 e 2 e fica com a primeira inserida.
+    // Semente repetida é ignorada; o rótulo é o índice da primeira ocorrência
+    // (o vértice 1 empata entre as sementes 0 e 2 e fica com a primeira inserida)
     GrafoAdj g3 = montarGrafo(3, {{0, 1, 1}, {1, 2, 1}});
     for (FuncaoCusto funcao : FUNCOES) {
         ResultadoIFT r = executarIFT(g3, {0, 0, 2}, funcao);
@@ -272,10 +272,10 @@ void testeVariasSementes() {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Pesos originais
+// 6. pesos originais
 // ---------------------------------------------------------------------------
 void testePesosOriginais() {
-    // Imagem em cinza 2x2: [[0, 10], [20, 50]] -> vértices 0 1 / 2 3
+    // Imagem em cinza 2x2: [[0, 10], [20, 50]]  ->  vértices 0 1 / 2 3
     Mat cinza(2, 2, CV_8UC1);
     cinza.at<uchar>(0, 0) = 0;
     cinza.at<uchar>(0, 1) = 10;
@@ -286,13 +286,13 @@ void testePesosOriginais() {
     GrafoAdj adjCinza = construirListaAdjacencia(grafoCinza);
 
     verificar(grafoCinza.arestas.size() == 4 && adjCinza.numeroArcos() == 8, "cinza: 4 arestas viram 8 arcos");
-    // Verifica a diferença absoluta entre as intensidades, sem acréscimos
+    // Diferença absoluta entre as intensidades, sem nenhum acréscimo
     verificar(pesoDoArco(adjCinza, 0, 1) == 10 && pesoDoArco(adjCinza, 1, 0) == 10, "cinza: peso 0-1 igual a diferenca absoluta (10)");
     verificar(pesoDoArco(adjCinza, 0, 2) == 20 && pesoDoArco(adjCinza, 2, 0) == 20, "cinza: peso 0-2 igual a diferenca absoluta (20)");
     verificar(pesoDoArco(adjCinza, 1, 3) == 40 && pesoDoArco(adjCinza, 3, 1) == 40, "cinza: peso 1-3 igual a diferenca absoluta (40)");
     verificar(pesoDoArco(adjCinza, 2, 3) == 30 && pesoDoArco(adjCinza, 3, 2) == 30, "cinza: peso 2-3 igual a diferenca absoluta (30)");
 
-    // Imagem colorida 1x2: as cores (0,0,0) e (3,4,0) têm distância 5
+    // Imagem colorida 1x2: (0,0,0) e (3,4,0) -> distância euclidiana 5
     Mat colorida(1, 2, CV_8UC3);
     colorida.at<Vec3b>(0, 0) = Vec3b(0, 0, 0);
     colorida.at<Vec3b>(0, 1) = Vec3b(3, 4, 0);
@@ -300,7 +300,7 @@ void testePesosOriginais() {
     GrafoAdj adjColorida = construirListaAdjacencia(construirGrafoColorida(colorida));
     verificar(iguais(pesoDoArco(adjColorida, 0, 1), 5.0) && iguais(pesoDoArco(adjColorida, 1, 0), 5.0), "colorida: peso igual a distancia euclidiana (5)");
 
-    // Verifica se os arcos mantêm os pesos das arestas em imagens aleatórias
+    // Imagens aleatórias: todo arco tem exatamente o peso da aresta que o originou
     mt19937 gerador(7);
     for (int t = 0; t < 20; t++) {
         Mat imagem(3 + gerador() % 5, 3 + gerador() % 5, (t % 2 == 0) ? CV_8UC3 : CV_8UC1);
@@ -318,7 +318,7 @@ void testePesosOriginais() {
 }
 
 // ---------------------------------------------------------------------------
-// 7. Comparação com Bellman-Ford
+// 7. comparação com Bellman-Ford
 // ---------------------------------------------------------------------------
 void testeContraReferencia() {
     mt19937 gerador(123);
@@ -329,7 +329,7 @@ void testeContraReferencia() {
         int colunas = 2 + gerador() % 7;
         bool colorida = (teste % 2 == 0);
 
-        // Gera uma imagem aleatória
+        // Imagem aleatória
         Mat imagem(linhas, colunas, colorida ? CV_8UC3 : CV_8UC1);
         randu(imagem, Scalar::all(0), Scalar::all(256));
 
@@ -337,7 +337,7 @@ void testeContraReferencia() {
         GrafoAdj grafo = construirListaAdjacencia(grafoImagem);
         int n = grafo.numeroVertices;
 
-        // Escolhe de 1 a 4 sementes aleatórias
+        // De 1 a 4 sementes aleatórias
         int qtdSementes = 1 + gerador() % 4;
         vector<int> sementes;
         for (int k = 0; k < qtdSementes; k++) {
@@ -347,7 +347,7 @@ void testeContraReferencia() {
         for (FuncaoCusto funcao : FUNCOES) {
             ResultadoIFT r = executarIFT(grafo, sementes, funcao);
 
-            // Calcula os custos de referência com Bellman-Ford a partir das sementes
+            // Referência: Bellman-Ford com várias origens
             vector<double> referencia(n, INFINITO);
             for (int semente : sementes) {
                 referencia[semente] = 0;
@@ -375,15 +375,15 @@ void testeContraReferencia() {
 
             bool ok = true;
             for (int v = 0; v < n && ok; v++) {
-                // Verifica se o custo é igual ao da referência
+                // O custo precisa ser igual ao da referência
                 if (!iguais(r.custo[v], referencia[v])) {
                     ok = false;
                 }
 
-                // Verifica se os caminhos e as sementes de origem são consistentes
+                // Consistência da floresta
                 int pai = r.predecessor[v];
                 if (pai == -1) {
-                    // Verifica se apenas as sementes não têm vértice anterior
+                    // Só as sementes não têm pai
                     if (r.custo[v] != 0 || r.raiz[v] != v) {
                         ok = false;
                     }
@@ -415,7 +415,7 @@ void testeContraReferencia() {
 }
 
 // ---------------------------------------------------------------------------
-// 8. Ausência do parâmetro removido
+// 8. ausência do parâmetro removido
 // ---------------------------------------------------------------------------
 string minusculas(string texto) {
     for (char& c : texto) {
@@ -424,10 +424,10 @@ string minusculas(string texto) {
     return texto;
 }
 
-// Monta a palavra em partes para que o teste também não contenha o termo completo
+// A palavra é montada aqui para este arquivo de teste também não conter o termo
 const string PARAMETRO_REMOVIDO = string("be") + "ta";
 
-// Procura o parâmetro removido no arquivo e pula a verificação se não conseguir abri-lo
+// Procura o parâmetro removido em um arquivo; se o arquivo não abrir (programa rodado de outra pasta), o teste é pulado
 void procurarParametroRemovido(const string& caminho, bool somenteCabecalho = false) {
     ifstream arquivo(caminho);
     if (!arquivo.is_open()) {
@@ -455,7 +455,7 @@ void testeSemParametroRemovido() {
     procurarParametroRemovido("README.md");
     procurarParametroRemovido("../README.md");
     procurarParametroRemovido("../CMakeLists.txt");
-    // Verifica apenas o cabeçalho do CSV, onde ficam os nomes das colunas
+    // Só o cabeçalho do CSV (as linhas de dados não têm a coluna)
     procurarParametroRemovido("images/saida/resultados.csv", true);
 }
 

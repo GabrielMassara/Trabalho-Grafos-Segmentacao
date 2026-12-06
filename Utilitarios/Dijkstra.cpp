@@ -25,7 +25,7 @@ GrafoAdj construirListaAdjacencia(const Grafo& grafo) {
     grafoAdj.numeroVertices = grafo.numeroVertices;
     grafoAdj.adj.assign(grafo.numeroVertices, vector<Vizinho>());
 
-    // Conta os vizinhos de cada vértice para reservar o espaço necessário
+    // Conta quantos arcos saem de cada vértice para reservar o espaço de uma vez (evita realocar várias vezes)
     vector<int> grau(grafo.numeroVertices, 0);
     for (const Aresta& aresta : grafo.arestas) {
         grau[aresta.u]++;
@@ -35,7 +35,7 @@ GrafoAdj construirListaAdjacencia(const Grafo& grafo) {
         grafoAdj.adj[i].reserve(grau[i]);
     }
 
-    // Cria um arco de ida e outro de volta para cada aresta
+    // Para cada aresta do grafo criamos o arco de ida e o arco de volta
     for (const Aresta& aresta : grafo.arestas) {
         grafoAdj.adj[aresta.u].push_back({aresta.v, aresta.peso});
         grafoAdj.adj[aresta.v].push_back({aresta.u, aresta.peso});
@@ -54,17 +54,17 @@ ResultadoIFT executarIFT(const GrafoAdj& grafo, const vector<int>& sementes, Fun
     resultado.raiz.assign(n, -1);
     resultado.rotulo.assign(n, -1);
 
-    // Processa primeiro o menor custo; em caso de empate, quem entrou antes na fila
+    // Fila de prioridade mínima (Min-Heap): sai o menor custo e, em caso de empate, quem foi inserido primeiro (FIFO)
     priority_queue<EntradaFila, vector<EntradaFila>, ComparadorFila> fila;
 
-    // Conta a ordem de entrada na fila para desempatar custos iguais
+    // Contador de ordem de inserção, usado no desempate FIFO
     long long proximaOrdem = 0;
 
-    // Inicia todas as sementes com custo zero
+    // Todas as sementes começam com custo 0
     for (int i = 0; i < sementes.size(); i++) {
         int semente = sementes[i];
 
-        // Ignora sementes repetidas
+        // Semente repetida, ignora
         if (resultado.custo[semente] == 0) {
             continue;
         }
@@ -85,14 +85,14 @@ ResultadoIFT executarIFT(const GrafoAdj& grafo, const vector<int>& sementes, Fun
         const int u = entrada.vertice;
         const double custoU = entrada.custo;
 
-        // Ignora a entrada se o vértice já foi finalizado
-        // ou se encontrou um custo menor depois que ela entrou na fila.
+        // Entrada desatualizada (remoção preguiçosa): o vértice já foi finalizado
+        // ou o custo dele melhorou depois dessa inserção
         if (fechado[u] || custoU > resultado.custo[u]) {
             continue;
         }
         fechado[u] = true;
 
-        // Tenta encontrar um custo menor para cada vizinho de u
+        // Tenta melhorar o custo de todos os vizinhos de u
         for (const Vizinho& vizinho : grafo.adj[u]) {
             const int v = vizinho.v;
 
@@ -107,8 +107,8 @@ ResultadoIFT executarIFT(const GrafoAdj& grafo, const vector<int>& sementes, Fun
                 novoCusto = max(custoU, vizinho.peso);
             }
 
-            // Atualiza v quando o caminho por u tem custo menor.
-            // Se os custos forem iguais, mantém o primeiro caminho encontrado.
+            // Achamos um caminho estritamente melhor até v passando por u: v é conquistado pela semente de u
+            // (com custo igual o primeiro caminho encontrado é mantido)
             if (novoCusto < resultado.custo[v]) {
                 resultado.custo[v] = novoCusto;
                 resultado.predecessor[v] = u;

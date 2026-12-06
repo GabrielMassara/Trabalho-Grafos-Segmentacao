@@ -4,7 +4,7 @@
 #include "Grafo.h"
 #include <vector>
 
-// Retorna a raiz do grupo de cada vértice
+// Retorna o representante da componente de cada vértice.
 vector<int> segmentarFelzenszwalb(Grafo grafo, double k);
 
 #endif

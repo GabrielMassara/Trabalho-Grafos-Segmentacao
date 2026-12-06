@@ -15,19 +15,19 @@ int main() {
         }
     };
 
-    // Verifica se os dois primeiros grupos ficam separados: 4 > min(3, 4)
+    // A união entre as duas primeiras regiões é recusada: 4 > min(3, 4).
     Grafo grafo{5, {{1, 2, 4}, {2, 3, 2}, {0, 1, 1}, {0, 3, 8}}};
     vector<int> rotulos = segmentarFelzenszwalb(grafo, 4);
     verificar(rotulos.size() == 5, "todos os vértices têm rótulo");
     verificar(rotulos[0] == rotulos[1] && rotulos[2] == rotulos[3], "uniões esperadas");
     verificar(rotulos[0] != rotulos[2] && rotulos[4] != rotulos[0] && rotulos[4] != rotulos[2], "rejeição e vértice isolado");
 
-    // Verifica se os grupos são unidos quando o peso é igual ao limite
+    // Igualdade com o limiar deve ser aceita.
     Grafo limite{2, {{0, 1, 4}}};
     auto iguais = segmentarFelzenszwalb(limite, 4);
     verificar(iguais[0] == iguais[1], "união no limite");
 
-    // Verifica se a união original mantém a raiz do primeiro argumento
+    // A união original continua escolhendo a raiz do primeiro argumento.
     UnionFind legado(4);
     legado.unir(0, 1);
     legado.unir(2, 0);
@@ -40,7 +40,7 @@ int main() {
     verificar(componentes.tamanho(3) == 4, "tamanho atualizado");
     verificar(componentes.diferencaInterna(3) == 4, "diferença interna atualizada");
 
-    // Verifica se a imagem 2x2 tem 4 arestas com quatro vizinhos e 6 com oito
+    // Uma imagem 2x2 tem 4 arestas na vizinhança 4 e 6 na 8.
     cv::Mat imagem(2, 2, CV_8UC1);
     imagem.at<uchar>(0, 0) = 0;
     imagem.at<uchar>(0, 1) = 10;

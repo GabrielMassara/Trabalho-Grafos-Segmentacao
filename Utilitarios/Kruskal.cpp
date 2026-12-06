@@ -10,7 +10,7 @@
 
 using namespace std;
 
-// Compara os pesos para ordenar as arestas
+// Função de comparar para ordenar as arestas pelo peso
 bool comparar(Aresta a, Aresta b) {
     return a.peso < b.peso;
 }
@@ -18,24 +18,24 @@ bool comparar(Aresta a, Aresta b) {
 Grafo kruskal(Grafo grafo) {
     Grafo agm(grafo.numeroVertices);
 
-    // Inicializa o Union-Find
+    // Inicializa a estrutura de Union-Find
     UnionFind uf(grafo.numeroVertices);
 
-    // Ordena as arestas do menor para o maior peso
+    // Ordena as arestas do grafo em ordem crescente de peso
     sort(grafo.arestas.begin(), grafo.arestas.end(), comparar);
 
     vector<Aresta> arestasOrdenadas = grafo.arestas; 
 
-    // Percorre as arestas em ordem de peso
+    // Para cada aresta do vetor ordenado
     for (const Aresta& aresta : arestasOrdenadas) {
         if(uf.find(aresta.u) != uf.find(aresta.v)) {
-            // Adiciona a aresta à AGM
+            // Adiciona a aresta no grafo da AGM
             agm.arestas.push_back(aresta);
 
             uf.unir(aresta.u, aresta.v);
         }
 
-        // Encerra quando a AGM tem uma aresta a menos que a quantidade de vértices
+        // Verifica se a AGM já tem v-1 arestas do grafo original para parar
         if(agm.arestas.size() == (grafo.numeroVertices-1)) {
             return agm;
         }

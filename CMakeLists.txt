@@ -25,13 +25,13 @@ target_link_libraries(letraC PRIVATE utilitarios ${OpenCV_LIBS})
 set_target_properties(letraC PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/Letra C>")
 
-# Teste da IFT com comparação dos custos usando Bellman-Ford
+# Teste do Dijkstra/IFT (compara com Bellman-Ford)
 add_executable(testeIFT "Letra C/testeIFT.cpp")
 target_link_libraries(testeIFT PRIVATE utilitarios ${OpenCV_LIBS})
 set_target_properties(testeIFT PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/Letra C>")
 
-# Letra A: segmentação com um limite que depende de cada grupo
+# Letra A: segmentação por componentes com limiar adaptativo.
 add_library(felzenszwalb STATIC "Letra A/Felzenszwalb.cpp")
 target_include_directories(felzenszwalb PUBLIC "Letra A")
 target_link_libraries(felzenszwalb PUBLIC utilitarios)

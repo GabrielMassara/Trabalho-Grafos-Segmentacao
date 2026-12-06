@@ -16,7 +16,7 @@ struct UnionFind {
         }
     }
 
-    // Encurta os caminhos para chegar mais rápido à raiz nas próximas buscas
+    // Compressão de caminhos: as próximas buscas chegam mais rápido à raiz.
     int find(int u) {
         if (pai[u] != u) {
             pai[u] = find(pai[u]);
@@ -32,7 +32,7 @@ struct UnionFind {
         return diferencasInternas[find(u)];
     }
 
-    // Mantém a escolha da raiz usada pelas letras B e C
+    // Preserva a escolha de representante usada pelas letras existentes.
     void unir(int u, int v) {
         int raizU = find(u);
         int raizV = find(v);
@@ -46,7 +46,7 @@ struct UnionFind {
         }
     }
 
-    // Usa o peso da última aresta aceita na letra A, seguindo a ordem crescente
+    // Na letra A, peso é a última aresta aceita em ordem crescente.
     void unir(int u, int v, double peso) {
         int raizU = find(u);
         int raizV = find(v);
@@ -55,7 +55,7 @@ struct UnionFind {
             return;
         }
 
-        // Liga o grupo menor ao maior para evitar caminhos longos até a raiz
+        // A componente menor aponta para a maior, mantendo a árvore rasa.
         if (tamanhos[raizU] < tamanhos[raizV]) {
             int auxiliar = raizU;
             raizU = raizV;

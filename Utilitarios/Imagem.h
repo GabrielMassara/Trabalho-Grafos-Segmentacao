@@ -11,35 +11,35 @@
 using namespace std;
 using namespace cv;
 
-// Funções para transformar uma imagem em grafo e mostrar o resultado.
+// Funções comuns para transformar uma imagem em grafo e visualizar o resultado.
 // Compartilha essas funções entre as letras A e C, seguindo a base da letra B.
 
-// Calcula a distância entre as cores dos dois pixels em BGR
+// Recebe os dois pixels coloridos e devolve a distância euclidiana entre as cores BGR
 double calcularPesoColorido(Vec3b u, Vec3b v);
 
-// Calcula a diferença absoluta entre as intensidades dos dois pixels em cinza
+// Recebe os dois pixels em escala de cinza e devolve a diferença absoluta de intensidade
 double calcularPesoEscalaCinza(uchar u, uchar v);
 
-// Calcula o número que representa o pixel da linha e coluna no grafo
+// Cada pixel da imagem é um vértice do grafo. Devolve o ID do vértice da linha/coluna
 int calcularIdVertice(int linha, int qtdColunas, int coluna);
 
-// Usa quatro vizinhos por padrão; true inclui as diagonais, totalizando oito
+// Por padrão usa vizinhança 4; true acrescenta as diagonais (vizinhança 8).
 // Constrói o grafo de uma imagem colorida
 Grafo construirGrafoColorida(Mat imagem, bool vizinhancaOito = false);
 
-// Constrói o grafo de uma imagem em cinza com a mesma opção de vizinhos
+// Constrói o grafo de uma imagem em escala de cinza com a mesma opção.
 Grafo construirGrafoEscalaCinza(Mat imagem, bool vizinhancaOito = false);
 
-// Carrega a imagem do caminho informado (true para colorida, false para cinza)
+// Recebe o caminho da imagem e um booleano (true = imagem colorida e false = imagem em escala de cinza)
 Mat carregarImagem(string caminhoImagem, bool tipo);
 
-// Pinta cada região com uma cor aleatória
+// Pinta cada região (rótulo) com uma cor aleatória
 Mat visualizarRotulos(vector<int> rotulos, int largura, int altura);
 
-// Usa sempre a mesma cor para cada rótulo, facilitando a comparação na letra A
+// Versão determinística, usada para comparar os resultados da letra A.
 Mat visualizarRotulosDeterministicos(const vector<int>& rotulos, int largura, int altura);
 
-// Conta os rótulos diferentes para obter a quantidade de regiões
+// Conta quantos rótulos diferentes existem (quantidade de regiões)
 int contarDiferentes(vector<int> rotulos);
 
 #endif

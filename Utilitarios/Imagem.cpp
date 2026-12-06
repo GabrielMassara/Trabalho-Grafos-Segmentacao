@@ -16,7 +16,7 @@ using namespace cv;
 
 // Recebe os dois pixels
 double calcularPesoColorido(Vec3b u, Vec3b v) {
-    // Calcula a distância entre as cores dos dois pixels em BGR
+    // Calcula a distância euclidiana entre as cores BGR: raiz quadrada da soma dos quadrados das diferenças de cada canal
     return sqrt(
         pow(u[0] - v[0], 2) +
         pow(u[1] - v[1], 2) +
@@ -37,7 +37,7 @@ Mat visualizarRotulos(vector<int> rotulos, int largura, int altura) {
     // Cria uma imagem vazia
     Mat imagemSegmentada(altura, largura, CV_8UC3);
 
-    // Guarda a cor de cada rótulo
+    // Vetor que armazena as cores associadas aos rótulos
     vector<Vec3b> cores(rotulos.size());
 
     // Gera cores aleatórias
@@ -55,7 +55,7 @@ Mat visualizarRotulos(vector<int> rotulos, int largura, int altura) {
 
             int vertice = calcularIdVertice(linha, largura, coluna);
 
-            // Consulta o rótulo daquele vértice
+            // Verifica qual o rótulo daquele vértice
             int rotulo = rotulos[vertice];
 
             // Define a cor daquele pixel
@@ -78,50 +78,50 @@ Grafo construirGrafoColorida(Mat imagem, bool vizinhancaOito) {
     // Percorre todas as colunas
     for(int coluna=0; coluna < colunas; coluna++) {
         for(int linha = 0; linha < linhas; linha++) {
-            // Lê o pixel na posição atual
+            // Pega o pixel na coordenada analisada
             Vec3b pixel = imagem.at<Vec3b>(linha, coluna);
 
-            // Calcula o número que representa o pixel atual no grafo
+            // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice atual
             const int idVertice = calcularIdVertice(linha, imagem.cols, coluna);
 
-            // Verifica se existe um pixel à direita
+            // Vamos verificar se tem um vértice à direita do pixel analisado
             if(coluna + 1 < colunas) {
 
-                // Lê o pixel à direita
+                // Pega o pixel que está à direita do pixel analisado
                 Vec3b pixelDaDireita = imagem.at<Vec3b>(linha, (coluna+1));
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoColorido(pixel, pixelDaDireita);
 
-                // Calcula o número que representa o pixel à direita no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice da direita
                 const int idVerticeDireita = calcularIdVertice(linha, imagem.cols, (coluna+1));
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeDireita, pesoAresta});
 
             }
 
-            // Verifica se existe um pixel abaixo
+            // Vamos verificar se tem um vértice abaixo do pixel analisado
             if(linha + 1 < linhas) {
 
-                // Lê o pixel abaixo
+                // Pega o pixel que está abaixo do pixel analisado
                 Vec3b pixelDeBaixo = imagem.at<Vec3b>((linha+1), coluna);
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoColorido(pixel, pixelDeBaixo);
 
-                // Calcula o número que representa o pixel abaixo no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice de baixo
                 const int idVerticeAbaixo = calcularIdVertice((linha+1), imagem.cols, coluna);
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeAbaixo, pesoAresta});
 
             }
         }
     }
 
-    // Mantém as arestas horizontais e verticais usadas pelas letras B e C.
-    // As diagonais completam os oito vizinhos usados na letra A.
+    // As arestas horizontais e verticais acima continuam iguais para as
+    // letras B e C. As duas diagonais completam a vizinhança 8 da letra A.
     if (vizinhancaOito) {
         for (int linha = 0; linha + 1 < linhas; linha++) {
             for (int coluna = 0; coluna < colunas; coluna++) {
@@ -154,51 +154,51 @@ Grafo construirGrafoEscalaCinza(Mat imagem, bool vizinhancaOito) {
     // Percorre todas as colunas
     for(int coluna=0; coluna < colunas; coluna++) {
         for(int linha = 0; linha < linhas; linha++) {
-            // Lê o pixel na posição atual
-            // Usa uchar para ler a intensidade do pixel em cinza, de 0 a 255
+            // Pega o pixel na coordenada analisada
+            // Usamos uchar pois a imagem em escala de cinza no OpenCV possui apenas um canal, com intensidades de 0 a 255
             int pixel = imagem.at<uchar>(linha, coluna);
 
-            // Calcula o número que representa o pixel atual no grafo
+            // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice atual
             const int idVertice = calcularIdVertice(linha, imagem.cols, coluna);
 
-            // Verifica se existe um pixel à direita
+            // Vamos verificar se tem um vértice à direita do pixel analisado
             if(coluna + 1 < colunas) {
 
-                // Lê o pixel à direita
+                // Pega o pixel que está à direita do pixel analisado
                 int pixelDaDireita = imagem.at<uchar>(linha, (coluna+1));
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoEscalaCinza(pixel, pixelDaDireita);
 
-                // Calcula o número que representa o pixel à direita no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice da direita
                 const int idVerticeDireita = calcularIdVertice(linha, imagem.cols, (coluna+1));
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeDireita, pesoAresta});
 
             }
 
-            // Verifica se existe um pixel abaixo
+            // Vamos verificar se tem um vértice abaixo do pixel analisado
             if(linha + 1 < linhas) {
 
-                // Lê o pixel abaixo
+                // Pega o pixel que está abaixo do pixel analisado
                 int pixelDeBaixo = imagem.at<uchar>((linha+1), coluna);
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoEscalaCinza(pixel, pixelDeBaixo);
 
-                // Calcula o número que representa o pixel abaixo no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice de baixo
                 const int idVerticeAbaixo = calcularIdVertice((linha+1), imagem.cols, coluna);
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeAbaixo, pesoAresta});
 
             }
         }
     }
 
-    // Mantém as arestas horizontais e verticais usadas pelas letras B e C.
-    // As diagonais completam os oito vizinhos usados na letra A.
+    // As arestas horizontais e verticais acima continuam iguais para as
+    // letras B e C. As duas diagonais completam a vizinhança 8 da letra A.
     if (vizinhancaOito) {
         for (int linha = 0; linha + 1 < linhas; linha++) {
             for (int coluna = 0; coluna < colunas; coluna++) {
@@ -219,7 +219,7 @@ Grafo construirGrafoEscalaCinza(Mat imagem, bool vizinhancaOito) {
 
 }
 
-// Carrega a imagem do caminho informado (true para colorida, false para cinza)
+// Recebe o caminho da imagem e um booleano (true = imagem colorida e false = imagem em escala de cinza)
 Mat carregarImagem(string caminhoImagem, bool tipo) {
     if (tipo) {
         return imread(caminhoImagem, IMREAD_COLOR);
@@ -228,7 +228,7 @@ Mat carregarImagem(string caminhoImagem, bool tipo) {
 }
 
 int contarDiferentes(vector<int> rotulos) {
-    // Guarda cada rótulo uma única vez para contar as regiões
+    // O unordered_set guarda cada rótulo uma única vez, então o tamanho dele é a quantidade de rótulos diferentes
     unordered_set<int> encontrados(rotulos.begin(), rotulos.end());
 
     return encontrados.size();
@@ -240,8 +240,8 @@ Mat visualizarRotulosDeterministicos(const vector<int>& rotulos, int largura, in
     for (int linha = 0; linha < altura; linha++) {
         for (int coluna = 0; coluna < largura; coluna++) {
             int rotulo = rotulos[calcularIdVertice(linha, largura, coluna)];
-            // A multiplicação por um número ímpar evita repetir cores
-            // para os rótulos de imagens com até 2^24 pixels.
+            // A multiplicação ímpar permuta os 24 bits, sem repetir cores
+            // para os rótulos possíveis em imagens de até 2^24 pixels.
             unsigned int cor = (static_cast<unsigned int>(rotulo) * 2654435761u) & 0xffffffu;
             imagemSegmentada.at<Vec3b>(linha, coluna) = Vec3b(cor & 255, (cor >> 8) & 255, (cor >> 16) & 255);
         }

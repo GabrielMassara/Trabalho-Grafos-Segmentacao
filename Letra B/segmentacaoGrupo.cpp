@@ -14,18 +14,18 @@ using namespace cv;
 
 vector<int> segmentarComQuaziFlatZones(Grafo grafo, double lambda) {
 
-    // Inicializa o Union-Find com a quantidade de vértices do grafo
+    // Inicializa nossa estrutura de Union-Find com a quantidade de vértices que tem no grafo
     UnionFind uf(grafo.numeroVertices);
 
-    // Percorre as arestas do grafo
+    // Para cada aresta de grafo.arestas
     for (const Aresta& aresta : grafo.arestas) {
-        // Junta os dois grupos quando o peso da aresta é menor que lambda
+        // Se a aresta tiver um peso menor do que o lambda unimos em um único grupo os dois vértices da aresta
         if(aresta.peso < lambda) {
             uf.unir(aresta.u, aresta.v);
         }
     }
 
-    // Identifica o grupo de cada vértice
+    // Identifica a componente de cada vértice
     vector<int> rotulos(grafo.numeroVertices);
 
     for(int i=0; i < grafo.numeroVertices; i++) {
@@ -38,7 +38,7 @@ vector<int> segmentarComQuaziFlatZones(Grafo grafo, double lambda) {
 
 // Recebe os dois pixels
 double calcularPesoColorido(Vec3b u, Vec3b v) {
-    // Calcula a distância entre as cores dos dois pixels em BGR
+    // Calcula a distância euclidiana entre as cores BGR: raiz quadrada da soma dos quadrados das diferenças de cada canal
     return sqrt(
         pow(u[0] - v[0], 2) +
         pow(u[1] - v[1], 2) +
@@ -59,7 +59,7 @@ Mat visualizarRotulos(vector<int> rotulos, int largura, int altura) {
     // Cria uma imagem vazia
     Mat imagemSegmentada(altura, largura, CV_8UC3);
 
-    // Guarda a cor de cada rótulo
+    // Vetor que armazena as cores associadas aos rótulos
     vector<Vec3b> cores(rotulos.size());
 
     // Gera cores aleatórias
@@ -77,7 +77,7 @@ Mat visualizarRotulos(vector<int> rotulos, int largura, int altura) {
 
             int vertice = calcularIdVertice(linha, largura, coluna);
 
-            // Consulta o rótulo daquele vértice
+            // Verifica qual o rótulo daquele vértice
             int rotulo = rotulos[vertice];
 
             // Define a cor daquele pixel
@@ -100,46 +100,46 @@ Grafo construirGrafoColorida(Mat imagem) {
     // Percorre todas as colunas
     for(int coluna=0; coluna < colunas; coluna++) {
         for(int linha = 0; linha < linhas; linha++) {
-            // Lê o pixel na posição atual
+            // Pega o pixel na coordenada analisada
             Vec3b pixel = imagem.at<Vec3b>(linha, coluna);
             // Lê os valores dos canais BGR
             int azul = pixel[0];
             int verde = pixel[1];
             int vermelho = pixel[2];
 
-            // Calcula o número que representa o pixel atual no grafo
+            // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice atual
             const int idVertice = calcularIdVertice(linha, imagem.cols, coluna);
 
-            // Verifica se existe um pixel à direita
+            // Vamos verificar se tem um vértice à direita do pixel analisado
             if(coluna + 1 < colunas) {
 
-                // Lê o pixel à direita
+                // Pega o pixel que está à direita do pixel analisado
                 Vec3b pixelDaDireita = imagem.at<Vec3b>(linha, (coluna+1));
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoColorido(pixel, pixelDaDireita);
 
-                // Calcula o número que representa o pixel à direita no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice da direita
                 const int idVerticeDireita = calcularIdVertice(linha, imagem.cols, (coluna+1));
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeDireita, pesoAresta});
         
             }
 
-            // Verifica se existe um pixel abaixo
+            // Vamos verificar se tem um vértice abaixo do pixel analisado
             if(linha + 1 < linhas) {
 
-                // Lê o pixel abaixo
+                // Pega o pixel que está abaixo do pixel analisado
                 Vec3b pixelDeBaixo = imagem.at<Vec3b>((linha+1), coluna);
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoColorido(pixel, pixelDeBaixo);
 
-                // Calcula o número que representa o pixel abaixo no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice de baixo
                 const int idVerticeAbaixo = calcularIdVertice((linha+1), imagem.cols, coluna);
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeAbaixo, pesoAresta});
         
             }
@@ -162,43 +162,43 @@ Grafo construirGrafoEscalaCinza(Mat imagem) {
     // Percorre todas as colunas
     for(int coluna=0; coluna < colunas; coluna++) {
         for(int linha = 0; linha < linhas; linha++) {
-            // Lê o pixel na posição atual
-            // Usa uchar para ler a intensidade do pixel em cinza, de 0 a 255
+            // Pega o pixel na coordenada analisada
+            // Usamos uchar pois a imagem em escala de cinza no OpenCV possui apenas um canal, com intensidades de 0 a 255
             int pixel = imagem.at<uchar>(linha, coluna);
 
-            // Calcula o número que representa o pixel atual no grafo
+            // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice atual
             const int idVertice = calcularIdVertice(linha, imagem.cols, coluna);
 
-            // Verifica se existe um pixel à direita
+            // Vamos verificar se tem um vértice à direita do pixel analisado
             if(coluna + 1 < colunas) {
 
-                // Lê o pixel à direita
+                // Pega o pixel que está à direita do pixel analisado
                 int pixelDaDireita = imagem.at<uchar>(linha, (coluna+1));
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoEscalaCinza(pixel, pixelDaDireita);
 
-                // Calcula o número que representa o pixel à direita no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice da direita
                 const int idVerticeDireita = calcularIdVertice(linha, imagem.cols, (coluna+1));
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeDireita, pesoAresta});
         
             }
 
-            // Verifica se existe um pixel abaixo
+            // Vamos verificar se tem um vértice abaixo do pixel analisado
             if(linha + 1 < linhas) {
 
-                // Lê o pixel abaixo
+                // Pega o pixel que está abaixo do pixel analisado
                 int pixelDeBaixo = imagem.at<uchar>((linha+1), coluna);
 
                 // Calcula o peso da aresta
                 double pesoAresta = calcularPesoEscalaCinza(pixel, pixelDeBaixo);
 
-                // Calcula o número que representa o pixel abaixo no grafo
+                // Cada pixel da imagem é um vértice do grafo. Aqui criamos um ID para o vértice de baixo
                 const int idVerticeAbaixo = calcularIdVertice((linha+1), imagem.cols, coluna);
 
-                // Adiciona a aresta ao grafo
+                // Adiciona a aresta encontrada no grafo
                 grafo.arestas.push_back({idVertice, idVerticeAbaixo, pesoAresta});
         
             }
@@ -209,7 +209,7 @@ Grafo construirGrafoEscalaCinza(Mat imagem) {
 
 }
 
-// Carrega a imagem do caminho informado (true para colorida, false para cinza)
+// Recebe o caminho da imagem e um booleano (true = imagem colorida e false = imagem em escala de cinza)
 Mat carregarImagem(string caminhoImagem, bool tipo) {
     Mat imagemColorida = imread(caminhoImagem, IMREAD_COLOR);
     Mat imagemEscalaCinza = imread(caminhoImagem, IMREAD_GRAYSCALE);
@@ -225,13 +225,13 @@ int contarDiferentes(vector<int> rotulos) {
 
     for (int rotulo : rotulos) {
         bool existe = false;
-        // Verifica se o rótulo já foi encontrado
+        // Verifica se o elemento já tinha sido encontrado
         for (int encontrado : encontrados) {
             if (rotulo == encontrado) {
                 existe = true;
             }
         }
-        // Guarda o rótulo quando aparece pela primeira vez
+        // Se for a primeira vez sendo encontrado adiciona no vetor dos achados
         if (!existe) {
             encontrados.push_back(rotulo);
         }
@@ -243,11 +243,11 @@ int contarDiferentes(vector<int> rotulos) {
 int main() {
     string image_path = samples::findFile("images/gatoMeme.jpeg");
     
-    // Carrega a imagem colorida e em escala de cinza
+    // Lê a imagem em colorido e escala de cinza
     Mat imagemColorida = carregarImagem(image_path, true);
     Mat imagemEscalaCinza = carregarImagem(image_path, false);
 
-    // Verifica se a imagem foi carregada
+    // Verifica se conseguimos abrir a imagem
     if(imagemColorida.empty() || imagemEscalaCinza.empty())
     {
         cout << "Could not read the image: " << image_path << endl;
@@ -257,17 +257,17 @@ int main() {
     double lambdaColorido = 10;
     double lambdaEscalaCinza = 5;
 
-    // Exibe as imagens
+    // Exibir as imagens
     imshow("Imagem Original Colorida", imagemColorida);
 
-    // Inicia a contagem do tempo para construir o grafo, executar Kruskal e segmentar
+    // Marca o início do algoritmo. Isso inclui construção do grafo, Kruskal e segmentação
     clock_t inicioColorida = clock();
     Grafo grafoImagemColorida = construirGrafoColorida(imagemColorida);
 
-    // Executa Kruskal para obter a AGM do grafo da imagem colorida
+    // Roda Kruskal para pegar a AGM do grafo grafoImagemColorida
     Grafo agmImagemColorida = kruskal(grafoImagemColorida);
     
-    // Segmenta a imagem usando a AGM do grafo
+    // Segmenta passando a AGM do grafo
     vector<int> rotulosImagemColorida = segmentarComQuaziFlatZones(agmImagemColorida, lambdaColorido);
     // Calcula o tempo gasto em milissegundos
     double tempoColorida = (double)(clock() - inicioColorida) * 1000 / CLOCKS_PER_SEC;
@@ -278,7 +278,7 @@ int main() {
     cout << "Quantidade de arestas da AGM: " << agmImagemColorida.arestas.size() << endl;
     cout << "Quantidade de vertices da AGM: " << agmImagemColorida.numeroVertices << endl;
 
-    // Conta as regiões encontradas na imagem colorida
+    // Verifica quantas regiões diferentes encontramos na imagem colorida
     int qtdRegioesDiferentesColorida = contarDiferentes(rotulosImagemColorida);
 
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesColorida << endl;
@@ -298,11 +298,11 @@ int main() {
 
     imshow("Imagem Original Escala Cinza", imagemEscalaCinza);
 
-    // Inicia a contagem do tempo para construir o grafo, executar Kruskal e segmentar
+    // Marca o início do algoritmo: construção do grafo, Kruskal e segmentação
     clock_t inicioEscalaCinza = clock();
     Grafo grafoEscalaCinza = construirGrafoEscalaCinza(imagemEscalaCinza);
 
-    // Executa Kruskal para obter a AGM do grafo da imagem em cinza
+    // Roda Kruskal para pegar a AGM do grafo grafoEscalaCinza
     Grafo agmImagemEscalaCinza = kruskal(grafoEscalaCinza);
 
     cout << "Quantidade de arestas do grafo original: " << grafoEscalaCinza.arestas.size() << endl;
@@ -310,11 +310,11 @@ int main() {
     cout << "Quantidade de arestas da AGM: " << agmImagemEscalaCinza.arestas.size() << endl;
     cout << "Quantidade de vertices da AGM: " << agmImagemEscalaCinza.numeroVertices << endl;
     
-    // Segmenta a imagem usando a AGM do grafo
+    // Segmenta passando a AGM do grafo
     vector<int> rotulosImagemEscalaCinza = segmentarComQuaziFlatZones(agmImagemEscalaCinza, lambdaEscalaCinza);
     // Calcula o tempo gasto em milissegundos
     double tempoEscalaCinza = (double)(clock() - inicioEscalaCinza) * 1000 / CLOCKS_PER_SEC;
-    // Conta as regiões encontradas na imagem em cinza
+    // Verifica quantas regiões diferentes encontramos na imagem em escala de cinza
     int qtdRegioesDiferentesEscalaCinza = contarDiferentes(rotulosImagemEscalaCinza);
     cout << "Quantidade de regioes: " << qtdRegioesDiferentesEscalaCinza << endl;
     cout << "Tempo do algoritmo: " << tempoEscalaCinza << " ms" << endl;

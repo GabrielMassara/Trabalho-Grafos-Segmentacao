@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
         if (imagem.empty()) throw runtime_error("Nao foi possivel ler a imagem");
         if (imagem.total() > (1u << 24)) throw invalid_argument("Imagem excede 2^24 pixels");
 
-        // Suaviza a imagem antes de calcular os pesos; a segmentação recebe só o grafo
+        // Suavizamos antes de calcular os pesos; a segmentação recebe só o grafo.
         if (suavizar) GaussianBlur(imagem, imagem, Size(), 0.8);
         Grafo grafo = colorida ? construirGrafoColorida(imagem, true)
                                : construirGrafoEscalaCinza(imagem, true);
