@@ -19,7 +19,8 @@ Após a compilação descrita no [README geral](../README.md), na raiz do projet
 ```bash
 ./build/letraA "Letra A/images/original/objetos.jpg" color 300 resultado.png
 ./build/letraA "Letra A/images/original/objetos.jpg" grayscale 300 resultado.png --no-smooth
+./build/letraA "Letra A/images/original/objetos.jpg" color 300 resultado.png --cor-media
 ./"Letra A"/experimentos.sh
 ```
 
-Os argumentos são imagem, modo (`color` ou `grayscale`), valor de `k`, saída opcional e `--no-smooth` opcional. O script de experimentos sobrescreve as saídas e medições existentes.
+Os argumentos são imagem, modo (`color` ou `grayscale`), valor de `k`, saída opcional, `--no-smooth` opcional (desliga a suavização) e `--cor-media` opcional (pinta cada região com a cor média dos seus pixels na imagem original. Sem ela, as regiões recebem cores aleatórias). As flags podem vir em qualquer ordem. O script de experimentos sobrescreve as saídas e medições existentes.

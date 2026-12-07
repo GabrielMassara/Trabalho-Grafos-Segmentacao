@@ -14,12 +14,13 @@
 
 // true: pinta cada regiao com a cor media dos pixels dela
 // false: pinta cada regiao com uma cor aleatoria
+// ligado pela flag --cor-media
 bool usarCorMedia = false;
 
 int main(int argc, char** argv) {
     try {
-        if (argc < 4 || argc > 6) {
-            throw invalid_argument("Uso: letraA imagem color|grayscale k [saida.png] [--no-smooth]");
+        if (argc < 4 || argc > 7) {
+            throw invalid_argument("Uso: letraA imagem color|grayscale k [saida.png] [--no-smooth] [--cor-media]");
         }
 
         string modo = argv[2];
@@ -39,6 +40,8 @@ int main(int argc, char** argv) {
         for (int i = 4; i < argc; i++) {
             if (string(argv[i]) == "--no-smooth") {
                 suavizar = false;
+            } else if (string(argv[i]) == "--cor-media") {
+                usarCorMedia = true;
             } else if (!informouSaida) {
                 saida = argv[i];
                 informouSaida = true;

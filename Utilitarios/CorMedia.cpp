@@ -35,7 +35,9 @@ Mat visualizarCorMedia(Mat imagem, vector<int> rotulos) {
     for (int linha = 0; linha < imagem.rows; linha++) {
         for (int coluna = 0; coluna < imagem.cols; coluna++) {
             int rotulo = rotulos[linha * imagem.cols + coluna];
-            imagemSegmentada.at<Vec3b>(linha, coluna) = soma[rotulo] / quantidade[rotulo];
+            // trunca a media das cores
+            Vec3d media = soma[rotulo] / quantidade[rotulo];
+            imagemSegmentada.at<Vec3b>(linha, coluna) = Vec3b((uchar)media[0], (uchar)media[1], (uchar)media[2]);
         }
     }
 

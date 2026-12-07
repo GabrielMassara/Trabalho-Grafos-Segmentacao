@@ -5,6 +5,7 @@
 //     --modo         cinza | colorido | ambos        (padrao: ambos)
 //     --passo        N   lado do quadrado da grade   (padrao: 20)
 //     --custo        soma | maximo                   (padrao: maximo)
+//     --cor          media | aleatoria               (padrao: aleatoria)
 //     --saida        pasta de saida                  (padrao: images/saida)
 //     --sem-janelas  nao abre janelas (util para rodar varios experimentos)
 
@@ -30,6 +31,7 @@ namespace fs = std::filesystem;
 
 // true: pinta cada regiao com a cor media dos pixels dela
 // false: pinta cada regiao com uma cor aleatoria
+// alterado pela opcao --cor
 bool usarCorMedia = false;
 
 // parametros que podem ser alterados pela linha de comando
@@ -230,6 +232,14 @@ int main(int argc, char** argv) {
         else if (argumento == "--passo") opcoes.passo = stoi(valor);
         else if (argumento == "--custo") opcoes.custo = valor;
         else if (argumento == "--saida") opcoes.saida = valor;
+        else if (argumento == "--cor") {
+            if (valor == "media") usarCorMedia = true;
+            else if (valor == "aleatoria") usarCorMedia = false;
+            else {
+                cout << "Cor invalida: " << valor << " (use media ou aleatoria)" << endl;
+                return 1;
+            }
+        }
         else {
             cout << "Opcao desconhecida: " << argumento << endl;
             return 1;

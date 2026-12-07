@@ -30,6 +30,7 @@ Por padrão, o programa usa `images/gatoMeme.jpeg`, processa cor e cinza, usa se
 | `--modo` | `cinza`, `colorido` ou `ambos` | `ambos` |
 | `--passo` | lado, em pixels, do quadrado da grade de sementes | `20` |
 | `--custo` | `soma` ou `maximo` | `maximo` |
+| `--cor` | `media` (cor média de cada região) ou `aleatoria` | `aleatoria` |
 | `--saida` | pasta de saída | `images/saida` |
 | `--sem-janelas` | não abre janelas | abre as janelas |
 
