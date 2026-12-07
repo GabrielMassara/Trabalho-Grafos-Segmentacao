@@ -1,0 +1,315 @@
+\documentclass{sbc2023}%
+
+\usepackage{graphicx}
+%\usepackage[utf8]{inputenc}
+\usepackage[misc,geometry]{ifsym}
+\usepackage{fontspec}
+\usepackage{fontawesome}
+\usepackage{academicons}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{aas_macros}
+\usepackage[bottom]{footmisc}
+\usepackage{supertabular}
+\usepackage{afterpage}
+\usepackage{url}
+\usepackage{pifont}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{array}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+
+\setcitestyle{square}
+
+\definecolor{orcidlogo}{rgb}{0.37,0.48,0.13}
+\definecolor{unilogo}{rgb}{0.16, 0.26, 0.58}
+\definecolor{maillogo}{rgb}{0.58, 0.16, 0.26}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.0}
+\hypersetup{colorlinks,breaklinks,
+            linkcolor=darkblue,urlcolor=darkblue,
+            anchorcolor=darkblue,citecolor=darkblue}
+
+%\hypersetup{draft}
+
+\jid{JBCS}
+\jtitle{Journal of the Brazilian Computer Society, 2026}
+\copyrightstatement{This work is licensed under a Creative Commons Attribution 4.0 International License}
+\jyear{2026}
+
+
+\title[Segmentação de Imagens Baseada em Grafos]{Segmentação de Imagens Baseada em Grafos: Um Comparativo}
+
+% Um \affil por autor 
+\author[Gurgel et al. 2026]{
+\affil{\textbf{Davi Rafael de Oliveira Gurgel - 885013}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:834463@pucminas.edu.br}{~\textbf{\textit{834463@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Gabriel Egídio Santos Beloni - 885080}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:972439@pucminas.edu.br}{~\textbf{\textit{972439@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Gabriel Evangelista Massara - 885810}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:1514315@pucminas.edu.br}{~\textbf{\textit{1514315@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Gabriel Mendonça Almeida Magalhães - 885076}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:1589990@pucminas.edu.br}{~\textbf{\textit{1589990@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Heitor Lima Moreira - 885531}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:1571558@pucminas.edu.br}{~\textbf{\textit{1571558@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Matheus Procopio Duarte - 885975}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:1525662@pucminas.edu.br}{~\textbf{\textit{1525662@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Pedro Augusto Gomes de Araújo - 887920}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:831079@pucminas.edu.br}{~\textbf{\textit{831079@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Pedro Henrique Cardoso Maia - 874398}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:1543726@pucminas.edu.br}{~\textbf{\textit{1543726@pucminas.edu.br}}}~]}
+
+\affil{\textbf{Sérgio Manso Silvério - 885287}~\textcolor{blue}{\faEnvelopeO}~[~\textbf{Pontifícia Universidade Católica de Minas Gerais}~|\href{mailto:756627@pucminas.edu.br}{~\textbf{\textit{756627@pucminas.edu.br}}}~]}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+\maketitle
+
+\begin{mail}
+Instituto de Ciências Exatas e Informática, Pontifícia Universidade Católica de Minas Gerais, R. Dom José Gaspar, 500 - Coração Eucarístico, Belo Horizonte - MG, 30535-901, Brasil.
+\end{mail}
+
+\begin{abstract}
+\textbf{Resumo:~}
+\noindent 
+Este trabalho compara três abordagens clássicas de segmentação baseadas em grafos: a segmentação adaptativa
+de Felzenszwalb-Huttenlocher, o corte hierárquico da Árvore Geradora Mínima (AGM) e a
+Transformada Imagem-Floresta (IFT). Os métodos foram implementados em C++ com OpenCV
+e avaliados em imagens coloridas e em níveis de cinza, por inspeção visual
+e pelo número de regiões, fragmentação e tempo de execução. Os
+resultados mostram que cada método reflete o seu critério de particionamento: a
+abordagem adaptativa preserva bem as fronteiras, mas fragmenta a imagem; o corte da
+AGM isola com eficiência objetos bem contrastados, porém é sensível ao limiar; e a
+IFT produz partições regulares e sem vazamentos, dependentes da escolha das sementes.
+
+\end{abstract}
+
+\begin{keywords}
+Segmentação de Imagens; Teoria dos Grafos; Árvore Geradora Mínima; Caminho Mínimo; Processamento de Imagens.
+\end{keywords}
+
+\end{frontmatter}
+
+\section{Introdução}
+\label{sec:intro}
+A segmentação de imagens consiste no processo de dividir uma imagem digital em regiões ou objetos, buscando agrupar pixels que apresentam características semelhantes, como cor, intensidade e textura. Essa divisão permite simplificar a representação da imagem, facilitando sua análise e interpretação. Para que a segmentação seja adequada, pixels de uma mesma região devem apresentar características próximas, enquanto regiões distintas devem ser separadas por diferenças significativas.
+
+Uma das formas de abordar esse problema é a modelagem baseada em grafos, na qual os pixels são representados por vértices e suas relações de vizinhança, por arestas. Os pesos dessas arestas representam o grau de semelhança ou diferença entre os pixels conectados. Dessa maneira, a segmentação pode ser interpretada como um problema de particionamento de grafos, no qual diferentes estruturas e algoritmos determinam a formação das regiões.
+
+Neste trabalho, são analisadas três metodologias de segmentação baseadas em grafos, que envolvem Árvores Geradoras Mínimas, segmentação hierárquica e caminhos mínimos. Apesar de compartilharem a representação em grafos, elas diferem no seu funcionamento e na maneira como definem os limites entre as regiões. O trabalho relaciona os métodos, discutindo suas semelhanças e diferenças, e analisa o seu comportamento em imagens coloridas e em níveis de cinza. Por fim, discute a utilização de grafos direcionados na construção de Árvores Geradoras Mínimas, investigando quais alterações seriam necessárias na estrutura e no processo de obtenção dessa árvore.
+
+\section{Metodologia}
+\label{sec:metodologia}
+Esta seção descreve como as soluções foram implementadas e avaliadas: o ambiente, a organização do código, a modelagem da imagem como grafo, os algoritmos e o pipeline de execução.
+
+\subsection{Ambiente de Implementação e Critérios de Avaliação}
+\label{subsec:ferramentas}
+O projeto foi escrito em C++20, com a biblioteca OpenCV para abrir, exibir e salvar as imagens, o CMake para a compilação e o Git e GitHub para o versionamento. Cada imagem foi testada colorida e em tons de cinza; na versão em cinza, o próprio OpenCV lê o mesmo arquivo já convertido, de modo que as duas versões partem da mesma imagem original.
+
+Os resultados foram avaliados visualmente, verificando se os contornos foram preservados, se a imagem ficou dividida em pedaços pequenos demais e se regiões parecidas foram agrupadas, e numericamente, pelo número de regiões e pelo tempo de execução. Foram testados $k\in\{100,300,500\}$ na Solução~A, $\lambda\in\{10,20,40\}$ no modo colorido e $\lambda\in\{5,10,20\}$ em escala de cinza na Solução~B e grades de passo 20 e 40, com as duas funções de custo, na Solução~C. Cada configuração foi repetida três vezes, e o tempo considerado é a mediana.
+
+\subsection{Estruturação do Código}
+\label{subsec:codigo}
+O código foi organizado em um módulo compartilhado (\texttt{Utilitarios/}), que reúne a estrutura Union-Find, o algoritmo de Kruskal, a IFT e a construção do grafo a partir da imagem, e em um diretório independente para cada solução, com seu próprio arquivo principal (\texttt{segmentacaoGrupo.cpp}) e executável. Assim, cada abordagem é compilada, executada e avaliada separadamente.
+
+\subsection{Modelagem da Imagem como Grafo}
+\label{subsec:grafo}
+Nas três soluções, a imagem é representada por um grafo não direcionado e ponderado $G=(V,E)$, em que cada pixel é um vértice e as arestas ligam pixels vizinhos: na 4-vizinhança, usada pelas Soluções B e C, aos vizinhos horizontais e verticais e, na 8-vizinhança, usada pela Solução A, também aos diagonais. O peso de uma aresta $(p,q)$ é a diferença absoluta de intensidade, em níveis de cinza, ou a distância euclidiana entre as cores, em imagens coloridas:
+\begin{align}
+w_{\mathrm{cinza}}(p,q) &= |I(p)-I(q)|, \\
+w_{\mathrm{cor}}(p,q) &= \lVert \mathbf{I}(p)-\mathbf{I}(q) \rVert_2 .
+\end{align}
+Pesos baixos indicam pixels parecidos, e pesos altos indicam bordas.
+
+\subsection{Algoritmos de Segmentação}
+\label{subsec:algoritmos}
+
+\subsubsection{Solução A: Segmentação Adaptativa}
+\label{subsubsec:solA}
+A Solução A segue o método adaptativo de \citet{felzenszwalb2004}. Antes da construção do grafo, a imagem passa por uma suavização gaussiana ($\sigma=0{,}8$), que reduz o ruído. O algoritmo tem a estrutura do Kruskal: as arestas são percorridas em ordem crescente de peso, e cada pixel começa como uma componente isolada em uma estrutura Union-Find. Duas componentes só são unidas quando o peso da aresta que as liga não ultrapassa o limiar $\mathrm{Int}(C)+k/|C|$ de nenhuma delas, em que $\mathrm{Int}(C)$ é o maior peso entre as arestas que mantêm a componente conectada e $|C|$ é o seu número de pixels.
+
+O termo $k/|C|$ funciona como uma tolerância extra, grande em componentes pequenas e menor à medida que elas crescem; assim, regiões texturizadas aceitam diferenças maiores, e regiões homogêneas só se unem a vizinhos muito parecidos. O parâmetro $k$ define a escala: valores maiores produzem menos regiões, e valores menores preservam mais detalhes. O pós-processamento que funde componentes menores que um tamanho mínimo não foi implementado.
+
+\subsubsection{Solução B: AGM Hierárquica}
+\label{subsubsec:solB}
+A Solução B segue a formulação de segmentações hierárquicas por zonas quase planas de \citet{cousty2018}. Primeiro, a árvore geradora mínima (AGM) é construída pelo algoritmo de Kruskal, com Union-Find e compressão de caminhos. Depois, a AGM é cortada por um limiar $\lambda$: as arestas com peso menor que $\lambda$ unem seus vértices, e cada componente resultante, uma $\lambda$-zona quase plana, forma uma região. Assim, a AGM concentra a informação necessária para segmentar a imagem com qualquer valor de $\lambda$.
+
+Regiões homogêneas tendem a formar uma única região, mas as transições graduais nos contornos geram muitos fragmentos de poucos pixels, e o número de regiões costuma ser maior do que a impressão visual sugere. Valores maiores de $\lambda$ reduzem a fragmentação, mas podem unir regiões que deveriam ficar separadas. A hierarquia completa e os mapas de saliência de Cousty et al. não foram implementados.
+
+\subsubsection{Solução C: Transformada Imagem-Floresta}
+\label{subsubsec:solC}
+A Solução C segue a \textit{Image Foresting Transform} (IFT) de \citet{falcao2004}, que trata a segmentação como um problema de caminho mínimo. Cada aresta vira dois arcos de mesmo peso, e a IFT é executada como um algoritmo de Dijkstra com múltiplas origens: as sementes entram com custo zero em uma fila de prioridade (\textit{min-heap} com desempate FIFO), e cada vértice é conquistado pela semente que o alcança com o menor custo. Foram implementadas duas funções de custo de caminho: $f_{\mathrm{sum}}$, a soma dos pesos, e $f_{\max}$, o maior peso do caminho, que é a padrão.
+
+As sementes ficam no centro das células de uma grade regular, com passo padrão de 20 pixels, e o número de regiões é sempre igual ao número de sementes. Nas áreas homogêneas, as regiões reproduzem as células da grade; nas transições, as fronteiras acompanham os contornos. A função $f_{\max}$ segue melhor as bordas, e $f_{\mathrm{sum}}$ gera regiões mais compactas. Com $f_{\max}$, os caminhos ótimos são caminhos \textit{minimax}, contidos na AGM, o que relaciona esta solução às Soluções A e B.
+
+\subsection{Pipeline de Execução}
+\label{subsec:pipeline}
+A Figura~\ref{fig:pipeline} apresenta o pipeline de execução das três soluções, que diferem apenas na construção do grafo e no critério usado para formar as regiões.
+
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    font=\normalsize,
+    titulo/.style={font=\Large\bfseries,align=center},
+    inicio/.style={circle,draw,minimum size=2.15cm,inner sep=0pt,align=center,font=\footnotesize},
+    etapa/.style={rectangle,draw,minimum width=3.8cm,minimum height=1.1cm,text width=3.6cm,align=center,inner sep=2pt},
+    fim/.style={diamond,draw,aspect=2.2,minimum width=3.8cm,minimum height=1.5cm,inner sep=1pt,align=center},
+    seta/.style={-{Stealth[length=2.4mm]},semithick},
+    every node/.style={outer sep=0pt}
+]
+
+% Letra A: Felzenszwalb e Huttenlocher.
+\node[titulo] (at) at (0,1.45) {Letra A};
+\node[inicio] (a0) at (0,0) {Carregamento\\Imagem};
+\node[etapa] (a1) at (0,-1.9) {Suavização gaussiana};
+\node[etapa] (a2) at (0,-3.3) {Constrói o grafo\\8-adjacência};
+\node[etapa] (a3) at (0,-4.7) {Felzenszwalb\\(Kruskal adaptado)};
+\node[etapa] (a4) at (0,-6.1) {Rotulação e contagem\\das regiões};
+\node[fim] (a5) at (0,-7.75) {Imagem\\Segmentada};
+
+% Letra B: AGM e zonas quase planas.
+\node[titulo] (bt) at (4.4,1.45) {Letra B};
+\node[inicio] (b0) at (4.4,0) {Carregamento\\Imagem};
+\node[etapa] (b1) at (4.4,-1.9) {Constrói o grafo\\4-adjacência};
+\node[etapa] (b2) at (4.4,-3.3) {Kruskal para\\formar a AGM};
+\node[etapa] (b3) at (4.4,-4.7) {Quasi-Flat Zones};
+\node[etapa] (b4) at (4.4,-6.1) {Rotulação e contagem\\das regiões};
+\node[fim] (b5) at (4.4,-7.75) {Imagem\\Segmentada};
+
+% Letra C: IFT.
+\node[titulo] (ct) at (8.8,1.45) {Letra C};
+\node[inicio] (c0) at (8.8,0) {Carregamento\\Imagem};
+\node[etapa] (c1) at (8.8,-1.9) {Grafo 4-adjacência\\e lista de adjacência};
+\node[etapa] (c2) at (8.8,-3.3) {Geração de sementes\\por grade};
+\node[etapa] (c3) at (8.8,-4.7) {IFT (Dijkstra multifonte)\\$f_{\max}$ ou $f_{\mathrm{sum}}$};
+\node[etapa] (c4) at (8.8,-6.1) {Rotulação e contagem\\das regiões};
+\node[fim] (c5) at (8.8,-7.75) {Imagem\\Segmentada};
+
+% Conexões verticais das três pipelines.
+\foreach \col in {a,b,c} {
+    \foreach \origem/\destino in {0/1,1/2,2/3,3/4,4/5} {
+        \draw[seta] (\col\origem.south) -- (\col\destino.north);
+    }
+}
+\end{tikzpicture}%
+}
+\caption{Pipeline de execução das Soluções A, B e C.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Resultados}
+\label{sec:resultados}
+As soluções foram avaliadas em \texttt{cat.jpg}, um gato preto e branco sobre um poste, com céu nublado e um campo florido ao fundo, e em \texttt{horse.jpg}, um cavalo galopando sobre capim seco. Na análise visual, \texttt{cat.jpg} exemplifica o modo colorido e \texttt{horse.jpg}, o modo em escala de cinza.
+
+\subsection{Análise Qualitativa da Segmentação}
+\label{sec:qualitativa}
+Na Solução~A, o parâmetro $k$ controlou a escala de forma previsível: em \texttt{cat.jpg}, o número de regiões caiu de 4.302 para 1.860 entre $k=100$ e $k=500$. Como não há tamanho mínimo de componente, porém, entre 68\% e 75\% das regiões têm menos de 20 pixels com $k\geq300$, e áreas suaves e extensas, como o céu, acabam divididas em faixas.
+
+Na Solução~B, as regiões homogêneas são agrupadas inteiras, mas, nas texturas, mais de 98\% das regiões são fragmentos. Limiares altos provocam o encadeamento de regiões distintas por sequências de arestas de peso baixo: com $\lambda=40$, uma única região cobriu mais de 96\% de cada imagem.
+
+Na Solução~C, o resultado se aproxima de uma partição em superpixels. Com $f_{\max}$, as regiões acompanham bem as bordas, mas algumas sementes ficam presas em áreas de poucos pixels; com $f_{\mathrm{sum}}$, as regiões são mais compactas, porém menos fiéis às bordas.
+
+\subsection{Análise Visual}
+\label{sec:visual}
+As Figuras~\ref{fig:seg_gato} e~\ref{fig:seg_cavalo} mostram a configuração mais representativa de cada solução, com cada região pintada pela cor média de seus pixels: regiões grandes aparecem uniformes, e fragmentos muito pequenos mantêm a aparência original.
+
+\begin{figure}[H]
+\centering
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{cc}
+\includegraphics[width=0.485\columnwidth]{figuras/cat_original.jpg} &
+\includegraphics[width=0.485\columnwidth]{figuras/cat_A.png} \\
+\small (a) Original & \small (b) Solução A \\[3pt]
+\includegraphics[width=0.485\columnwidth]{figuras/cat_B.png} &
+\includegraphics[width=0.485\columnwidth]{figuras/cat_C.png} \\
+\small (c) Solução B & \small (d) Solução C \\
+\end{tabular}
+\caption{Segmentações de \texttt{cat.jpg} no modo colorido, com cada região pintada pela sua cor média. (b)~Solução~A com $k=500$; (c)~Solução~B com $\lambda=10$; (d)~Solução~C com grade de passo~40 e custo $f_{\max}$.}
+\label{fig:seg_gato}
+\end{figure}
+
+No gato (Figura~\ref{fig:seg_gato}), a Solução~B distinguiu o céu, o peito branco, as manchas pretas e o rosto em áreas uniformes; a Solução~A delimita bem o animal, com mais subdivisões internas; e a Solução~C gera superpixels regulares que preservam a silhueta.
+
+\begin{figure}[H]
+\centering
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{cc}
+\includegraphics[width=0.485\columnwidth]{figuras/horse_original_cinza.png} &
+\includegraphics[width=0.485\columnwidth]{figuras/horse_A.png} \\
+\small (a) Original em cinza & \small (b) Solução A \\[3pt]
+\includegraphics[width=0.485\columnwidth]{figuras/horse_B.png} &
+\includegraphics[width=0.485\columnwidth]{figuras/horse_C.png} \\
+\small (c) Solução B & \small (d) Solução C \\
+\end{tabular}
+\caption{Segmentações de \texttt{horse.jpg} no modo em escala de cinza, com cada região pintada pela sua intensidade média. (b)~Solução~A com $k=500$; (c)~Solução~B com $\lambda=20$; (d)~Solução~C com grade de passo~40 e custo $f_{\max}$.}
+\label{fig:seg_cavalo}
+\end{figure}
+
+No cavalo (Figura~\ref{fig:seg_cavalo}), a Solução~B obteve a melhor separação entre objeto e fundo: o animal inteiro, incluindo patas, crina e cauda, forma uma única região. A Solução~A o subdivide nos reflexos do corpo, e, na Solução~C, detalhes finos, como os fios da crina, são absorvidos pelas regiões vizinhas.
+
+
+\subsection{Comparação das Soluções e Comportamento}
+\label{sec:comparacao}
+A Tabela~\ref{tab:resultados} resume a comparação geral entre as três soluções.
+
+\begin{table}[H]
+\caption{Comparação geral entre as soluções implementadas.}
+\label{tab:resultados}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\itshape}p{1.65cm}>{\raggedright}p{2.05cm}>{\raggedright}p{2.05cm}>{\raggedright\arraybackslash}p{2.05cm}@{}}
+\hline\hline
+\upshape\textbf{Critério} & \textbf{Solução A} & \textbf{Solução B} & \textbf{Solução C} \\
+\hline
+Formação das regiões & Limiar adaptativo de cada região & Corte da AGM por um limiar global & Competição entre sementes \\
+Fronteiras & Bem ajustadas aos contornos & Nítidas em objetos bem contrastados & Seguem as bordas com $f_{\max}$ \\
+Fragmentação & Alta, sem tamanho mínimo & Muito alta em texturas & Baixa \\
+Vazamento & Baixo & Alto com $\lambda$ grande & Nenhum \\
+Controle & Escala previsível por $k$ & Sensível à escolha de $\lambda$ & Regiões fixadas pelas sementes \\
+Tempo & Intermediário & O menor & O maior \\
+Indicada para & Preservar fronteiras & Isolar objetos contrastados & Gerar superpixels regulares \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+Nenhuma das soluções é superior em todos os aspectos, pois cada uma reflete o critério que adota. A Solução~A preserva as fronteiras com escala previsível, mas fragmenta a imagem; a Solução~B separa bem objetos homogêneos com bordas fortes, mas exige ajustar $\lambda$ para cada imagem; e a Solução~C evita vazamentos e gera regiões regulares, úteis como pré-processamento, mas depende do posicionamento das sementes. Os tempos foram da mesma ordem de grandeza, com vantagem para a Solução~B, que apenas constrói e corta a AGM, e desvantagem para a Solução~C, que depende de uma fila de prioridade. O modo em escala de cinza foi mais rápido em todos os casos, mas separa os objetos apenas pelo brilho, como o cavalo marrom sobre o capim dourado.
+
+
+\subsection{Grafos Direcionados e Árvores Geradoras Mínimas}
+\label{sec:direcionados}
+Nas três soluções, o grafo é não direcionado porque o peso entre dois pixels vizinhos é simétrico. Se os pesos dependessem do sentido, por exemplo para penalizar apenas transições de regiões claras para escuras, o grafo seria direcionado, e a AGM daria lugar à arborescência geradora mínima: escolhe-se uma raiz, e cada um dos demais vértices recebe exatamente um arco de entrada, de modo que exista um caminho direcionado da raiz até todos eles.
+
+O algoritmo de Kruskal e a estrutura Union-Find, usados nas Soluções A e B, não consideram a orientação dos arcos e podem formar ciclos direcionados ou deixar vértices inalcançáveis a partir da raiz. Seria necessário um algoritmo próprio para grafos direcionados, que escolhe para cada vértice o arco de entrada mais barato, contrai os ciclos formados e repete o processo até obter a arborescência, cujo resultado passa a depender da raiz escolhida. A Solução C seria a menos afetada, pois a IFT já opera sobre arcos: bastaria atribuir pesos diferentes aos dois arcos de cada aresta.
+
+
+\raggedbottom
+
+\section{Conclusão}
+\label{sec:conclusao}
+Este trabalho implementou e comparou três abordagens de segmentação de imagens baseadas em grafos. A Solução~A preserva as fronteiras, mas fragmenta a imagem; a Solução~B isola objetos bem contrastados e é a mais rápida, porém é sensível a $\lambda$; e a Solução~C produz partições regulares e sem vazamentos, dependentes das sementes. Também se discutiu que o uso de grafos direcionados exigiria substituir a AGM por uma arborescência geradora mínima. Conclui-se que não há uma técnica universalmente superior e que a escolha depende do objetivo da aplicação. Como trabalhos futuros, destacam-se a fusão de componentes pequenas na Solução~A, a hierarquia completa na Solução~B e o uso de sementes guiadas pelo conteúdo da imagem na Solução~C.
+
+\section*{Declarações}
+
+\begin{contributions}
+Matheus Procopio Duarte, Heitor Lima Moreira e Sérgio Manso Silvério ficaram responsáveis pelo desenvolvimento da Solução A. Por sua vez, Gabriel Egídio Santos Beloni, Gabriel Evangelista Massara e Pedro Henrique Cardoso Maia implementaram a Solução B, enquanto Davi Rafael de Oliveira Gurgel, Gabriel Mendonça Almeida Magalhães e Pedro Augusto Gomes de Araújo conduziram a implementação da Solução C. Além disso, todos os autores participaram ativamente da estruturação do artigo e a consolidação dos resultados, tendo lido e aprovado a versão final.
+\end{contributions}
+
+\begin{interests}
+Os autores declaram que não possuem conflitos de interesse.
+\end{interests}
+
+\begin{materials}
+Os dados e softwares produzidos neste estudo estão disponíveis em: \url{https://github.com/GabrielMassara/Trabalho-Grafos-Segmentacao}.
+\end{materials}
+
+\nocite{*}
+\bibliographystyle{apalike-sol}
+\bibliography{refs}
+
+\end{document}
