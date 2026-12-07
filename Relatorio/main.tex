@@ -83,7 +83,7 @@ e pelo número de regiões, fragmentação e tempo de execução. Os
 resultados mostram que cada método reflete o seu critério de particionamento: a
 abordagem adaptativa preserva bem as fronteiras, mas fragmenta a imagem; o corte da
 AGM isola com eficiência objetos bem contrastados, porém é sensível ao limiar; e a
-IFT produz partições regulares e sem vazamentos, dependentes da escolha das sementes.
+IFT produz partições regulares, dependentes das sementes: um objeto sem semente é absorvido por uma região vizinha.
 
 \end{abstract}
 
@@ -143,7 +143,7 @@ Regiões homogêneas tendem a formar uma única região, mas as transições gra
 \label{subsubsec:solC}
 A Solução C segue a \textit{Image Foresting Transform} (IFT) de \citet{falcao2004}, que trata a segmentação como um problema de caminho mínimo. Cada aresta vira dois arcos de mesmo peso, e a IFT é executada como um algoritmo de Dijkstra com múltiplas origens: as sementes entram com custo zero em uma fila de prioridade (\textit{min-heap} com desempate FIFO), e cada vértice é conquistado pela semente que o alcança com o menor custo. Foram implementadas duas funções de custo de caminho: $f_{\mathrm{sum}}$, a soma dos pesos, e $f_{\max}$, o maior peso do caminho, que é a padrão.
 
-As sementes ficam no centro das células de uma grade regular, com passo padrão de 20 pixels, e o número de regiões é sempre igual ao número de sementes. Nas áreas homogêneas, as regiões reproduzem as células da grade; nas transições, as fronteiras acompanham os contornos. A função $f_{\max}$ segue melhor as bordas, e $f_{\mathrm{sum}}$ gera regiões mais compactas. Com $f_{\max}$, os caminhos ótimos são caminhos \textit{minimax}, contidos na AGM, o que relaciona esta solução às Soluções A e B.
+As sementes ficam no centro das células de uma grade regular, com passo padrão de 20 pixels, e o número de regiões é sempre igual ao número de sementes. Nas áreas homogêneas, as regiões reproduzem as células da grade; nas transições, as fronteiras acompanham os contornos. A função $f_{\max}$ segue melhor as bordas, e $f_{\mathrm{sum}}$ gera regiões mais compactas. Com $f_{\max}$, como todo caminho na AGM é \textit{minimax}, cada pixel tem um caminho ótimo contido nela (Seção~\ref{sec:correlacao}).
 
 \subsection{Pipeline de Execução}
 \label{subsec:pipeline}
@@ -245,12 +245,11 @@ No gato (Figura~\ref{fig:seg_gato}), a Solução~B distinguiu o céu, o peito br
 \includegraphics[width=0.485\columnwidth]{figuras/horse_C.png} \\
 \small (c) Solução B & \small (d) Solução C \\
 \end{tabular}
-\caption{Segmentações de \texttt{horse.jpg} no modo em escala de cinza, com cada região pintada pela sua intensidade média. (b)~Solução~A com $k=500$; (c)~Solução~B com $\lambda=20$; (d)~Solução~C com grade de passo~40 e custo $f_{\max}$.}
+\caption{Segmentações de \texttt{horse.jpg} no modo em escala de cinza, com cada região pintada pela sua intensidade média. (b)~Solução~A com $k=500$; (c)~Solução~B com $\lambda=5$; (d)~Solução~C com grade de passo~40 e custo $f_{\max}$.}
 \label{fig:seg_cavalo}
 \end{figure}
 
-No cavalo (Figura~\ref{fig:seg_cavalo}), a Solução~B obteve a melhor separação entre objeto e fundo: o animal inteiro, incluindo patas, crina e cauda, forma uma única região. A Solução~A o subdivide nos reflexos do corpo, e, na Solução~C, detalhes finos, como os fios da crina, são absorvidos pelas regiões vizinhas.
-
+No cavalo (Figura~\ref{fig:seg_cavalo}), nenhuma solução isolou o animal: na Solução~B, com $\lambda=5$, o corpo fica fragmentado nos reflexos do pelo e, com $\lambda=20$, o cavalo se funde ao fundo. A Solução~A também o subdivide nos reflexos, e, na Solução~C, detalhes finos, como os fios da crina, são absorvidos pelas regiões vizinhas.
 
 \subsection{Comparação das Soluções e Comportamento}
 \label{sec:comparacao}
@@ -270,7 +269,7 @@ A Tabela~\ref{tab:resultados} resume a comparação geral entre as três soluç�
 Formação das regiões & Limiar adaptativo de cada região & Corte da AGM por um limiar global & Competição entre sementes \\
 Fronteiras & Bem ajustadas aos contornos & Nítidas em objetos bem contrastados & Seguem as bordas com $f_{\max}$ \\
 Fragmentação & Alta, sem tamanho mínimo & Muito alta em texturas & Baixa \\
-Vazamento & Baixo & Alto com $\lambda$ grande & Nenhum \\
+Vazamento & Baixo & Alto com $\lambda$ grande & Objeto sem semente é absorvido \\
 Controle & Escala previsível por $k$ & Sensível à escolha de $\lambda$ & Regiões fixadas pelas sementes \\
 Tempo & Intermediário & O menor & O maior \\
 Indicada para & Preservar fronteiras & Isolar objetos contrastados & Gerar superpixels regulares \\
@@ -278,7 +277,11 @@ Indicada para & Preservar fronteiras & Isolar objetos contrastados & Gerar super
 \end{tabular}
 \end{table}
 
-Nenhuma das soluções é superior em todos os aspectos, pois cada uma reflete o critério que adota. A Solução~A preserva as fronteiras com escala previsível, mas fragmenta a imagem; a Solução~B separa bem objetos homogêneos com bordas fortes, mas exige ajustar $\lambda$ para cada imagem; e a Solução~C evita vazamentos e gera regiões regulares, úteis como pré-processamento, mas depende do posicionamento das sementes. Os tempos foram da mesma ordem de grandeza, com vantagem para a Solução~B, que apenas constrói e corta a AGM, e desvantagem para a Solução~C, que depende de uma fila de prioridade. O modo em escala de cinza foi mais rápido em todos os casos, mas separa os objetos apenas pelo brilho, como o cavalo marrom sobre o capim dourado.
+Nenhuma das soluções é superior em todos os aspectos, pois cada uma reflete o critério que adota. A Solução~A preserva as fronteiras com escala previsível, mas fragmenta a imagem; a Solução~B separa bem objetos homogêneos com bordas fortes, mas exige ajustar $\lambda$ para cada imagem; e a Solução~C gera regiões regulares, úteis como pré-processamento, mas depende do posicionamento das sementes, pois um objeto sem semente é absorvido pela região vizinha. Os tempos foram da mesma ordem de grandeza, com vantagem para a Solução~B, que apenas constrói e corta a AGM, e desvantagem para a Solução~C, que depende de uma fila de prioridade. O modo em escala de cinza foi mais rápido em todos os casos, mas separa os objetos apenas pelo brilho, como o cavalo marrom sobre o capim dourado.
+
+\subsection{Correlação entre os Métodos}
+\label{sec:correlacao}
+Os três métodos usam o mesmo grafo de pixels, com 8-vizinhança na Solução~A e 4-vizinhança nas demais, mas formam as regiões de modos diferentes. As Soluções~A e~B seguem o Kruskal e unem componentes por um limiar: global na Solução~B, $w<\lambda$, o que equivale a cortar a AGM nas arestas de peso maior ou igual a $\lambda$ \citep{cousty2018}, e adaptativo na Solução~A, $\mathrm{Int}(C)+k/|C|$, em que $\mathrm{Int}(C)$ é o maior peso da AGM da componente \citep{felzenszwalb2004}. A Solução~C não une componentes: as sementes disputam os pixels e fixam o número de regiões. A ligação entre B e C é o gargalo \textit{minimax}, o menor valor possível para a maior aresta de um caminho entre dois pixels: na Solução~B, dois pixels ficam juntos se, e somente se, o gargalo entre eles é menor que $\lambda$; na Solução~C com $f_{\max}$, cada pixel fica com a semente de menor gargalo. Como todo caminho na AGM é minimax, a Solução~B corta a AGM por um limiar, e a Solução~C, a menos de empates, a separa nas maiores barreiras entre sementes. O gargalo também explica os vazamentos: uma sequência de arestas leves por uma borda fraca basta para unir regiões na Solução~B ou para que uma semente conquiste um objeto vizinho sem semente na Solução~C. Com $f_{\mathrm{sum}}$, essa relação se perde, e as regiões ficam mais compactas.
 
 
 \subsection{Grafos Direcionados e Árvores Geradoras Mínimas}
@@ -292,7 +295,7 @@ O algoritmo de Kruskal e a estrutura Union-Find, usados nas Soluções A e B, n�
 
 \section{Conclusão}
 \label{sec:conclusao}
-Este trabalho implementou e comparou três abordagens de segmentação de imagens baseadas em grafos. A Solução~A preserva as fronteiras, mas fragmenta a imagem; a Solução~B isola objetos bem contrastados e é a mais rápida, porém é sensível a $\lambda$; e a Solução~C produz partições regulares e sem vazamentos, dependentes das sementes. Também se discutiu que o uso de grafos direcionados exigiria substituir a AGM por uma arborescência geradora mínima. Conclui-se que não há uma técnica universalmente superior e que a escolha depende do objetivo da aplicação. Como trabalhos futuros, destacam-se a fusão de componentes pequenas na Solução~A, a hierarquia completa na Solução~B e o uso de sementes guiadas pelo conteúdo da imagem na Solução~C.
+Este trabalho implementou e comparou três abordagens de segmentação de imagens baseadas em grafos. A Solução~A preserva as fronteiras, mas fragmenta a imagem; a Solução~B isola objetos bem contrastados e é a mais rápida, porém é sensível a $\lambda$; e a Solução~C produz partições regulares, mas um objeto sem semente é absorvido por uma região vizinha. As Soluções~B e~C se relacionam pelo gargalo \textit{minimax} da AGM. Também se discutiu que o uso de grafos direcionados exigiria substituir a AGM por uma arborescência geradora mínima. Conclui-se que não há uma técnica universalmente superior e que a escolha depende do objetivo da aplicação. Como trabalhos futuros, destacam-se a fusão de componentes pequenas na Solução~A, a hierarquia completa na Solução~B e o uso de sementes guiadas pelo conteúdo da imagem na Solução~C.
 
 \section*{Declarações}
 
