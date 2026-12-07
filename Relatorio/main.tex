@@ -288,7 +288,7 @@ Os três métodos usam o mesmo grafo de pixels, com 8-vizinhança na Solução~A
 \label{sec:direcionados}
 Nas três soluções, o grafo é não direcionado porque o peso entre dois pixels vizinhos é simétrico. Se os pesos dependessem do sentido, por exemplo para penalizar apenas transições de regiões claras para escuras, o grafo seria direcionado, e a AGM daria lugar à arborescência geradora mínima: escolhe-se uma raiz, e cada um dos demais vértices recebe exatamente um arco de entrada, de modo que exista um caminho direcionado da raiz até todos eles.
 
-O algoritmo de Kruskal e a estrutura Union-Find, usados nas Soluções A e B, não consideram a orientação dos arcos e podem formar ciclos direcionados ou deixar vértices inalcançáveis a partir da raiz. Seria necessário um algoritmo próprio para grafos direcionados, que escolhe para cada vértice o arco de entrada mais barato, contrai os ciclos formados e repete o processo até obter a arborescência, cujo resultado passa a depender da raiz escolhida. A Solução C seria a menos afetada, pois a IFT já opera sobre arcos: bastaria atribuir pesos diferentes aos dois arcos de cada aresta.
+O algoritmo de Kruskal e a estrutura Union-Find, usados nas Soluções A e B, não consideram a orientação dos arcos e podem deixar vértices com mais de um arco de entrada ou inalcançáveis a partir da raiz. Seria necessário um algoritmo próprio para grafos direcionados, que escolhe para cada vértice o arco de entrada mais barato, contrai os ciclos formados e repete o processo até obter a arborescência, cujo resultado passa a depender da raiz escolhida. A Solução C seria a menos afetada, pois a IFT já opera sobre arcos: bastaria atribuir pesos diferentes aos dois arcos de cada aresta.
 
 
 \raggedbottom
