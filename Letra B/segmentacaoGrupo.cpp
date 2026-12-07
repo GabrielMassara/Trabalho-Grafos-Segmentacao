@@ -1,5 +1,9 @@
+// como rodar: letraB imagem lambdaColorido lambdaEscalaCinza media|aleatoria
+// todos os parametros sao opcionais
+
 #include <iostream>
 #include <ctime>
+#include <string>
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -245,8 +249,15 @@ int contarDiferentes(vector<int> rotulos) {
     return encontrados.size();
 }
 
-int main() {
-    string image_path = samples::findFile("images/gatoMeme.jpeg");
+int main(int argc, char** argv) {
+    // parametros que podem ser alterados pela linha de comando e se nao forem passadosusa o padrao
+    string caminhoImagem = argc > 1 ? argv[1] : "images/gatoMeme.jpeg";
+    double lambdaColorido = argc > 2 ? stod(argv[2]) : 10;
+    double lambdaEscalaCinza = argc > 3 ? stod(argv[3]) : 5;
+    // "aleatoria" pinta cada regiao com uma cor aleatoria.se for qualquer outro valor usa a cor media
+    if (argc > 4) usarCorMedia = string(argv[4]) != "aleatoria";
+
+    string image_path = samples::findFile(caminhoImagem);
     
     // le a imagem em colorido e escala de cinza
     Mat imagemColorida = carregarImagem(image_path, true);
@@ -258,9 +269,6 @@ int main() {
         cout << "Could not read the image: " << image_path << endl;
         return 1;
     }
-
-    double lambdaColorido = 10;
-    double lambdaEscalaCinza = 5;
 
     // exibir as imagens
     imshow("Imagem Original Colorida", imagemColorida);

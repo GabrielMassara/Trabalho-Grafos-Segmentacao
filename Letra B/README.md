@@ -16,7 +16,9 @@ Após a compilação descrita no [README geral](../README.md):
 
 ```bash
 cd "Letra B"
-./letraB
+./letraB [imagem] [lambdaColorido] [lambdaEscalaCinza] [media|aleatoria]
 ```
+
+Todos os argumentos são opcionais. os padrões são `images/gatoMeme.jpeg`, `10`, `5` e `media` (cada região pintada com a cor média dos seus pixels e `aleatoria` usa cores aleatórias). Exemplo: `./letraB images/gato.jpg 15 8 aleatoria`.
 
 O programa abre janelas com os resultados e aguarda uma tecla entre as etapas. As imagens de saída são sobrescritas a cada execução.
